@@ -888,7 +888,7 @@ let CID=0;
 const roman=n=>[[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((a,[v,s])=>{while(n>=v){a+=s;n-=v}return a},'');
 /* 役職イラスト画像（cards/役職ID.webp|jpg|png があれば使う） */
 const ART={};let artT=null;
-function loadArt(){IDS.forEach(id=>{const ex=['webp','jpg','png'];const tryN=i=>{if(i>=ex.length)return;const im=new Image();im.onload=()=>{ART[id]=im.src;clearTimeout(artT);artT=setTimeout(()=>{if(U.dex)render()},150)};im.onerror=()=>tryN(i+1);im.src=`cards/${id}.${ex[i]}`};tryN(0)})}
+function loadArt(){IDS.forEach(id=>{const ex=['jpg','webp','png'];const tryN=i=>{if(i>=ex.length)return;const im=new Image();im.onload=()=>{ART[id]=im.src;clearTimeout(artT);artT=setTimeout(()=>{if(U.dex)render()},150)};im.onerror=()=>tryN(i+1);im.src=`cards/${id}.${ex[i]}`};tryN(0)})}
 function cardSVG(id){
   const r=R[id],f=r.f,u=++CID,g='#e2c070',num=roman(IDS.indexOf(id)+1);
   const pal={v:['#24467e','#0b1630','#8cc0ff'],w:['#6a1622','#14060a','#ff6f5e'],t:['#45206e','#110a24','#cfa2ff']}[f];
