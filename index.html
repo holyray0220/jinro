@@ -116,6 +116,11 @@ details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;alig
 .tc.final.f-vg{filter:drop-shadow(0 0 26px rgba(120,180,255,.75))}.tc.final.f-wg{filter:drop-shadow(0 0 26px rgba(255,90,80,.8))}.tc.final.f-tg{filter:drop-shadow(0 0 26px rgba(200,150,255,.8))}
 @keyframes flip{0%{transform:perspective(900px) rotateY(90deg) scale(.85)}60%{transform:perspective(900px) rotateY(-8deg) scale(1.04)}100%{transform:perspective(900px) rotateY(0) scale(1)}}
 @media (prefers-reduced-motion:reduce){.tc.final{animation:none}}
+.rv.rd{justify-content:flex-start;padding:16px}
+.rdbox{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:480px;width:100%;padding:16px;margin:auto 0}
+.rdhead{display:flex;gap:14px;align-items:center;margin-bottom:8px}.tcs2{width:96px;flex:none}.tcs2 svg{width:100%;height:auto;display:block}
+.facts{margin:0}.facts dt{font-size:12px;color:var(--lamp);font-weight:700;margin-top:10px}.facts dd{margin:2px 0 0;font-size:15px;line-height:1.55}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cg{position:relative}.cg .cnt{position:absolute;right:4px;top:4px;background:var(--w);color:#fff;border-radius:99px;font-size:12px;font-weight:700;padding:0 7px}
 .mrow{border-top:1px solid var(--line);padding:10px 0}.mrow.dead .mh b{text-decoration:line-through;opacity:.6}
 .mh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
 .tg{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--panel2);border:1px solid var(--line)}
@@ -237,6 +242,7 @@ role('mimic','ものまね師','真','t','none','初日の夜に1人を選ぶ。
 role('heir','遺産相続人','遺','t','heir','指定された1人が死ねば勝利（自分の生死は問わない）。');
 role('swindler','詐欺師','詐','t','swindle','3日目の投票まで生き残り、それまで1票も入らなければ勝利。');
 role('gawker','野次馬','野','t','gawk','自分が投票した人が3回処刑されたら勝利。');
+role('crush','一目惚れ','惚','t','crush','初日の夜に1人を選ぶ。その人が決着時に生きていれば一緒に勝利（自分の生死は問わない）。相手は選ばれたことを知らない。');
 const IDS=Object.keys(R);
 const FN={v:'村人陣営',w:'人狼陣営',t:'第三陣営'};
 const gl=(id,big)=>`<span class="gl f-${R[id].f}${big?' L':''}" aria-hidden="true">${R[id].k}</span>`;
@@ -260,7 +266,7 @@ const PRESETS=[
 ['探偵事務所','情報役職が多めの頭脳戦',{detective:1,watcher:1,eavesdrop:1,wolf:2,fanatic:1,seer:1,medium:1,knight:1,coroner:1}],
 ['教団に呑まれる村','気づけば隣人が信者に',{cult:1,wolf:2,madman:1,seer:1,medium:1,knight:1,villager:4}],
 ['幻と扇動','人狼の手下が情報と投票を狂わせる',{wolf:2,illusion:1,agitator:1,seer:1,sage:1,medium:1,knight:1,silencer:1,villager:2}],
-['欲望の村','身代わり・遺産相続人・詐欺師・野次馬',{scapegoat:1,heir:1,swindler:1,gawker:1,wolf:2,madman:1,seer:1,medium:1,knight:1,villager:2}],
+['欲望の村','身代わり・遺産相続人・詐欺師・野次馬・一目惚れ',{crush:1,scapegoat:1,heir:1,swindler:1,gawker:1,wolf:2,madman:1,seer:1,medium:1,knight:1,villager:2}],
 ['狐と背徳の村','背徳者が狐を守る12人村',{fox:1,immoral:1,wolf:2,madman:1,seer:1,medium:1,knight:1,hunter:1,villager:3}],
 ['混沌の宴','第三陣営3種＋恋人。何が起きるか分からない',{wolf:2,fanatic:1,fox:1,jester:1,cupid:1,seer:1,medium:1,knight:1,nekomata:1,villager:2}],
 ['狼の群れ','特殊な人狼4種 vs 強い村',{wolf:1,cub:1,wisewolf:1,cursewolf:1,whisper:1,seer:1,sage:1,medium:1,knight:1,witch:1,elder:1,twin:2}],
@@ -314,6 +320,7 @@ function knows(p){
   if(p.role==='immoral')L.push(`妖狐は：${list(G.ps.filter(x=>FOXES.includes(x.role)))}`);
   if(p.role==='bounty')L.push(`標的：${nm(p.bt)}（この人が処刑されれば勝利）`);
   if(p.role==='heir')L.push(`遺産の持ち主：${nm(p.ht)}（この人が死ねば勝利）`);
+  if(p.role==='crush'&&p.crushT!=null)L.push(`想い人：${nm(p.crushT)}（この人が生き残れば勝利）`);
   if(p.role==='mimic'&&p.mimicT!=null)L.push(`ものまね対象：${nm(p.mimicT)}`);
   if(p.lover!=null)L.push(`恋人：${nm(p.lover)}（2人で生き残れば勝利。相手が死ぬと後を追う）`);
   if(p.cult)L.push('あなたは教祖の信者です。勝利条件は「生存者全員が信者になること」です。');
@@ -379,6 +386,7 @@ function spec(p,kind,opt){
     done:(s,o)=>{if(o==='none')return '今夜は薬を使いませんでした。';act();if(o==='heal'){p.heal=false;N.guard.push(s[0]);log(`魔女${p.name}が回復薬を${nm(s[0])}に`);return `${nm(s[0])} に回復薬を使いました。`}p.poison=false;N.poison.push(s[0]);log(`魔女${p.name}が毒薬を${nm(s[0])}に`);return `${nm(s[0])} に毒薬を盛りました。`}};
   case 'cupid':return first?{label:'恋人にする2人を選んでください（自分も可）',cands:al.map(x=>x.id),picks:2,done:s=>{act();N.cupid=s;log(`キューピッドが${nm(s[0])}と${nm(s[1])}を恋人に`);return `${nm(s[0])} と ${nm(s[1])} を恋人にしました。`}}:dummy();
   case 'gambler':return first?{label:'勝つ陣営を予想してください',opts:['村人陣営','人狼陣営','第三陣営'].map(v=>({v,l:v})),done:(s,o)=>{p.bet=o;log(`賭博師${p.name}は${o}に賭けた`);return `${o}に賭けました。`}}:dummy();
+  case 'crush':return first?one('一目惚れした相手を1人選んでください',t=>{p.crushT=t;log(`一目惚れ${p.name}が${nm(t)}を選んだ`);return `${nm(t)} が最後まで生き残れば、あなたも勝利です。`}):dummy();
   case 'mimic':return first?one('ものまねする人を1人選んでください',t=>{p.mimicT=t;log(`ものまね師${p.name}が${nm(t)}を選んだ`);return `${nm(t)} が死んだら、その役職を引き継ぎます。`}):dummy();
   case 'detective':return {label:'比べる2人を選んでください',cands:others,picks:2,done:s=>{act();N.det.push([p.id,s[0],s[1]]);return `${nm(s[0])} と ${nm(s[1])} を調べます。${later}`}};
   case 'watcher':return one('見張る人を1人選んでください',t=>{N.watch.push([p.id,t]);return `${nm(t)} を見張ります。${later}`});
@@ -592,6 +600,7 @@ function result(key,sid){
     if(p.role==='heir')ok(!P(p.ht).alive,'遺産相続人');
     if(p.role==='swindler')ok(p.swOk,'詐欺師');
     if(p.role==='gawker')ok((p.hits||0)>=3,'野次馬');
+    if(p.role==='crush')ok(p.crushT!=null&&P(p.crushT).alive,'一目惚れ');
   });
   const T={village:['村人陣営の勝利','c-v'],wolf:['人狼陣営の勝利','c-w'],fox:['妖狐の勝利','c-t'],lovers:['恋人たちの勝利','c-t'],cult:['教団の勝利','c-t'],killer:['殺人鬼の勝利','c-t'],arson:['放火魔の勝利','c-t'],jester:['てるてるの勝利','c-t'],draw:['引き分け','']}[key];
   return {title:T[0],cls:T[1],winners:[...W],note:(key==='jester'?'処刑されたのは、てるてるでした。':'')+(extra.length?`追加勝利：${[...new Set(extra)].join('、')}`:'')};
@@ -624,7 +633,7 @@ function generate(n,lvl){
   if(n>=6)add(lvl==='chaos'?pick(['madman','fanatic','whisper','agitator','illusion','powerful','blackcat']):pick(['madman','whisper']));
   add('seer');
   const nt=lvl==='easy'?0:lvl==='normal'?(n>=9?1:0):Math.max(1,Math.floor(n/5));
-  const tp=shuffle(['fox','cupid','jester','killer','arson','cult','lone','bat','gambler','bounty','amanojaku','kitsune','scapegoat','mimic','heir','swindler','gawker'].filter(t=>t!=='lone'||n>=8));
+  const tp=shuffle(['fox','cupid','jester','killer','arson','cult','lone','bat','gambler','bounty','amanojaku','kitsune','scapegoat','mimic','heir','swindler','gawker','crush'].filter(t=>t!=='lone'||n>=8));
   let solo=0;
   for(let i=0;i<nt&&tp.length;i++){const t=tp.shift();if((t==='killer'||t==='arson'||t==='cult')&&solo++)continue;add(t);if((t==='fox'||t==='kitsune')&&Math.random()<.5&&n>=10)add('immoral')}
   let vp=lvl==='easy'?['knight','medium']:lvl==='normal'?shuffle(['medium','hunter','nekomata','witch','baker','elder','doctor','redhood','twin','lawyer','dreamer']):shuffle(IDS.filter(id=>R[id].f==='v'&&!['villager','seer'].includes(id)));
@@ -765,14 +774,14 @@ function dexHTML(){
   <div class="tabs" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['all',`すべて ${IDS.length}`],['v','村人'],['w','人狼'],['t','第三']].map(([k,l])=>`<button class="${f===k?'on':''}" data-a="dexF" data-v="${k}">${l}</button>`).join('')}</div>
   <p class="mute">カードをタップすると大きく表示して、能力を確認できます。</p>
   <div class="gal">${list.map(id=>`<button class="gc" data-a="dexCard" data-v="${id}" aria-label="${R[id].n}">${cardSVG(id)}</button>`).join('')}</div>
-  <div class="card"><b>勝敗の決まり方</b><p class="mute">人狼が全滅 → 村人陣営の勝ち。人狼の数が人間以上 → 人狼陣営の勝ち。殺人鬼・放火魔が生きている間は決着しない。決着時に恋人2人が生存なら恋人の勝ち、そうでなく妖狐か子狐が生存なら妖狐の勝ち。コウモリ・賭博師・賞金稼ぎ・天邪鬼・身代わり・遺産相続人・詐欺師・野次馬は条件を満たせば追加で勝利。</p></div>`;
+  <div class="card"><b>勝敗の決まり方</b><p class="mute">人狼が全滅 → 村人陣営の勝ち。人狼の数が人間以上 → 人狼陣営の勝ち。殺人鬼・放火魔が生きている間は決着しない。決着時に恋人2人が生存なら恋人の勝ち、そうでなく妖狐か子狐が生存なら妖狐の勝ち。コウモリ・賭博師・賞金稼ぎ・天邪鬼・身代わり・遺産相続人・詐欺師・野次馬・一目惚れは条件を満たせば追加で勝利。</p></div>`;
 }
 function renderOverlay(force){
   const o=$('#ovl');
   if(U.menu){
     const st=S.st||{};
     o.innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet" style="height:auto;max-height:85vh"><div class="top"><h2>メニュー</h2><button class="mini" data-a="menuClose">閉じる</button></div>
-    <p class="mute">部屋コード ${esc(S.code)}</p>${st.comp?`<div class="card"><b>この村の配役</b>${chipsOf(st.comp)}</div>`:''}
+    <p class="mute">部屋コード ${esc(S.code)}</p>${st.comp?`<div class="card"><b>この村の配役</b><p class="mute" style="margin:2px 0 8px">タップすると詳しい説明が見られます</p><div class="cgrid">${IDS.filter(id=>st.comp[id]).map(id=>`<button class="gc cg" data-a="dexCard" data-v="${id}">${cardSVG(id)}${st.comp[id]>1?`<span class="cnt">×${st.comp[id]}</span>`:''}</button>`).join('')}</div></div>`:''}
     <button class="btn sub" data-a="dexOpen">役職図鑑</button>
     ${U.quitAsk?`<p class="err">この端末を部屋から外しますか？${amHost()?'（ホストが抜けるとゲームは止まります）':''}</p><div class="row"><button class="btn ghost" data-a="quitNo">やめる</button><button class="btn" data-a="leave">退室する</button></div>`:'<button class="btn ghost" data-a="quit">退室する</button>'}</div></div>`;
     return;
@@ -881,6 +890,7 @@ scapegoat:`<path d="M70 50Q40 10 20 30Q40 40 56 64M130 50Q160 10 180 30Q160 40 1
 mimic:mask(72,92,1.4,c,`<path d="M18 52Q40 76 62 52Q40 62 18 52Z" fill="${k}"/>`)+T(80,62,1.4,`<g transform="rotate(14 40 45)"><path d="M4 10Q40 -4 76 10Q80 60 40 90Q0 60 4 10Z" fill="${pu}" stroke="${g}" stroke-width="2.5"/><path d="M18 30Q26 36 34 30Q26 26 18 30ZM46 30Q54 36 62 30Q54 26 46 30Z" fill="${k}"/><path d="M22 66Q40 50 58 66Q40 58 22 66Z" fill="${k}"/></g>`),
 heir:`<path d="M30 90Q30 50 100 50Q170 50 170 90Z" fill="#8a5a2a" stroke="${g}" stroke-width="3"/><rect x="30" y="90" width="140" height="80" rx="4" fill="#a06a32" stroke="${g}" stroke-width="3"/><path d="M30 90H170M60 50V170M140 50V170" stroke="${g}" stroke-width="5"/><rect x="88" y="80" width="24" height="30" rx="3" fill="${g}"/><circle cx="100" cy="92" r="4" fill="${k}"/>${[[64,46],[100,40],[136,46]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="#ffd25a" stroke="${g}"/>`).join('')}`,
 swindler:`<path d="M60 20H140V100H60Z" fill="#1a1622" stroke="${g}" stroke-width="3"/><path d="M60 82H140" stroke="${r}" stroke-width="10"/><ellipse cx="100" cy="104" rx="70" ry="12" fill="#1a1622" stroke="${g}" stroke-width="3"/><circle cx="100" cy="150" r="36" fill="#ffd25a" stroke="${g}" stroke-width="4"/><text x="100" y="164" text-anchor="middle" font-size="40" font-weight="700" fill="#8a6a1a" font-family="serif">¥</text>`+star(160,150,8)+star(36,150,6),
+crush:`<path d="M100 170L40 110Q20 86 40 62Q64 40 90 60L100 70L110 60Q136 40 160 62Q180 86 160 110Z" fill="#ff8fb0" stroke="${g}" stroke-width="3"/><path d="M100 70Q90 110 100 170" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/>`,
 gawker:`<rect x="30" y="70" width="60" height="90" rx="20" fill="#2a2a34" stroke="${g}" stroke-width="3"/><rect x="110" y="70" width="60" height="90" rx="20" fill="#2a2a34" stroke="${g}" stroke-width="3"/><rect x="84" y="90" width="32" height="30" fill="#2a2a34" stroke="${g}" stroke-width="3"/><circle cx="60" cy="140" r="22" fill="${bl}" stroke="${g}" stroke-width="4"/><circle cx="140" cy="140" r="22" fill="${bl}" stroke="${g}" stroke-width="4"/><circle cx="54" cy="134" r="6" fill="#fff" opacity=".7"/><circle cx="134" cy="134" r="6" fill="#fff" opacity=".7"/>`
 };})();
 
@@ -935,6 +945,79 @@ function revStop(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return revFinal(v.role);
   const steps=[100,120,150,190,240,300,380,470];let k=0;
   const next=()=>{const tc=$('#tc');if(!tc)return;if(k>=steps.length)return revFinal(v.role);tc.innerHTML=cardSVG(pick(v.pool));setTimeout(next,steps[k++])};next();
+}
+const TIPS={
+villager:'発言で情報を整理し、怪しい人を見つけて投票で吊る。役職COした人を守る盾にもなる。',
+seer:'早めにCOして結果を出すのが基本。対抗が出たら真偽を見てもらう。妖狐を占えば溶かせる。',
+sage:'正確な役職名が分かる強い占い。COすれば信用を取りやすいが、人狼に狙われやすい。',
+apprentice:'占い師が生きている間は村人として振る舞う。占い師が死んだら引き継いだと名乗り出る。',
+pseer:'本人は占い師だと思って行動する。結果がおかしい占い師がいたら、ポンコツを疑ってみよう。',
+medium:'処刑した人の正体を確認できる。結果は村の答え合わせになるので、毎日発表しよう。',
+knight:'占い師など重要な役職を守る。護衛成功は黙っておくと人狼が混乱する。',
+doctor:'自分も守れるのが強み。同じ人を2晩続けて守れないので、守る先を交互にしよう。',
+twin:'もう1人の双子は確定で味方。チャットで情報を共有し、お互いを白だと保証し合える。',
+nekomata:'COすれば人狼は噛みにくくなる。処刑されても誰かを道連れにするので、終盤の切り札。',
+baker:'毎朝のパンで生存が分かる。噛まれるとパンが止まって、それ自体が村への知らせになる。',
+witch:'毒は人狼の確信が持てるまで温存。回復薬は占い師を守るのに使うと強い。',
+hunter:'死んだら1人を道連れにできる。人狼の目星をつけておこう。COで人狼を牽制できる。',
+elder:'1回噛まれても死なない。噛まれて生き残れば、人狼に狙われた＝村側だと示せる。',
+prince:'処刑されそうになったら王子だと明かして生き延びる。一度使えばほぼ白確定になる。',
+mayor:'自分の票が2票分。投票で村の方針を決める力があるので、隠しておくと強い。',
+detective:'2人を比べて同じ陣営か分かる。白確定の人と比べれば、相手が村側かどうか分かる。',
+watcher:'夜に能力で動いた人が分かる。役職COしていない人が動いていたら怪しい。',
+cursed:'噛まれると人狼になる。それまでは村人として全力で村のために動こう。',
+redhood:'噛まれても人狼を吊れば復活できる。死んでも霊界から状況を見守ろう。',
+lawyer:'処刑されそうな重要な役職を守る。翌日の処刑を1人分だけ取り消せる。',
+dreamer:'ランダムな誰かの名前と役職が分かる。誰の夢を見たかが大きな情報になる。',
+eavesdrop:'人狼の狙いが分かる。護衛が成功した日でも狙われた人が分かるので、推理に役立つ。',
+coroner:'夜の死因が分かる。呪殺や毒など、人狼以外の犯人がいることを見抜ける。',
+silencer:'怪しい人の投票を1日封じる。人狼の票をつぶして、処刑の流れを守ろう。',
+judge:'1回だけ2人処刑できる。人狼が2人怪しいときや、終盤の勝負どころで使う。',
+wolf:'仲間と人狼チャットで相談し、襲撃先と偽COを分担。村人らしく振る舞って疑いをそらす。',
+bigwolf:'占われても「人間」と出る。白をもらって信用を得て、村を誘導しよう。',
+cub:'死ぬと次の夜に2人襲撃できる。あえて疑われて吊られる囮になる手もある。',
+cursewolf:'自分を占った占い師を呪い殺せる。占われやすい位置にいるのも作戦。',
+wisewolf:'襲撃した相手の役職が分かる。分かった役職を偽COに利用しよう。',
+madman:'人狼が誰か知らないが人狼陣営。占い師を騙ってでたらめな結果を出し、村を混乱させる。',
+fanatic:'人狼を知っている狂人。人狼をかばい、村人に黒を出す偽占いが強い。',
+whisper:'人狼チャットで仲間と作戦を立てられる。人狼と連携した偽COが最大の武器。',
+agitator:'毎晩1人に票を上乗せできる。村の重要人物を処刑に追い込もう。',
+illusion:'占い結果を逆にできる。仲間の人狼を守るか、村人に黒が出るように仕向ける。',
+powerful:'1回だけ処刑を止められる。人狼が吊られそうな日に使おう。',
+blackcat:'猫又を騙れば噛まれにくい。終盤に吊られれば村人を道連れにできる。',
+fox:'人狼に噛まれないが、占われると死ぬ。占い師を騙って対抗に出るか、目立たず潜伏しよう。',
+kitsune:'占いで情報を集めて妖狐を助ける。噛まれると死ぬので注意。',
+immoral:'妖狐を守るのが仕事。妖狐の代わりに疑われる役を引き受けよう。',
+cupid:'恋人にする2人を選ぶ。恋人が最後まで生き残るように村を誘導しよう。',
+jester:'処刑されれば勝ち。ほどよく怪しく振る舞って、吊られるように仕向ける。',
+killer:'毎晩1人を殺す単独陣営。人狼にも村にもバレないように数を減らそう。',
+arson:'油をまいて一気に燃やす。油をまいた人数が増えたら火をつけて逆転を狙う。',
+cult:'毎晩1人を信者に。信者と教団チャットで連携し、生き残り全員を信者にしよう。',
+lone:'人狼と一緒に襲撃するが、勝つには最後の人狼でなければならない。仲間を吊らせる立ち回りも。',
+bat:'生き残れば勝ち。どの陣営にもつかず、生き延びることだけを考えよう。',
+gambler:'勝つ陣営を予想する。予想した陣営が勝つように陰で手助けしよう。',
+bounty:'標的を処刑させれば勝ち。標的が怪しく見えるように誘導しよう。',
+amanojaku:'村が負ければ勝ち。人狼や第三陣営をこっそり助けよう。',
+scapegoat:'処刑されそうな人を守って身代わりになれば勝ち。誰が吊られそうか読もう。',
+mimic:'選んだ人が死ねばその役職になる。強い役職を持っていそうな人を選ぼう。',
+heir:'指定された人が死ねば勝ち。その人が怪しく見えるように誘導しよう。',
+swindler:'3日目まで1票も入らなければ勝ち。目立たず、それでいて怪しまれないように。',
+gawker:'自分が投票した人が3回処刑されれば勝ち。多数派に乗って投票しよう。',
+crush:'想い人が最後まで生き残れば勝ち。その人が疑われたらかばい、守るように立ち回ろう。'};
+function roleFacts(id){
+  const r=R[id],pk=!!r.pack;
+  let div=pk&&id!=='bigwolf'?'人狼':'人間';
+  if(id==='fox'||id==='kitsune')div+='（占われると死ぬ）';
+  if(id==='cursewolf')div+='（占った占い師・賢者が死ぬ）';
+  if(id==='cursed')div+='（人狼になった後は「人狼」）';
+  const med=pk?'人狼':'人間';
+  const ch=(pk&&id!=='lone')||id==='whisper'?'人狼チャット':id==='twin'?'双子チャット':(id==='fox'||id==='kitsune')?'妖狐チャット':id==='cult'?'教団チャット（勧誘した信者も参加）':'なし';
+  return [['陣営',FN[r.f]],['できること',r.d],['立ち回り',TIPS[id]||''],['占い結果',div+'　（賢者には「'+r.n+'」と出る）'],['霊媒結果',med],['秘密チャット',ch+(id==='cupid'?'':'　※恋人に選ばれると恋人チャット、死亡後は霊界チャットに入れます')]];
+}
+function roleDetail(id,label){
+  const r=R[id];
+  $('#rev').innerHTML=`<div class="rv rd" data-a="revClose"><div class="rdbox" data-a="noop"><div class="rdhead"><div class="tcs2">${cardSVG(id)}</div><div><p class="mute" style="margin:0">${esc(label||FN[r.f])}</p><div class="disp" style="font-size:26px">${r.n}</div></div></div>
+  <dl class="facts">${roleFacts(id).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><button class="btn" data-a="revClose">閉じる</button></div></div>`;
 }
 function revFinal(roleId,again,view){
   const r=R[roleId];if(again){U.rev={role:roleId}}
@@ -1066,8 +1149,8 @@ const ACT={
   tAdj:v=>{const t=G.timer;if(!t)return;if(t.paused)t.left=Math.max(0,t.left+ +v);else t.end=Math.max(Date.now(),t.end+(+v)*1000);publish()},
   again:()=>{G=null;for(const k in HC)delete HC[k];Net.set(rp('state'),null);Net.set(rp('acts'),null);Net.set(rp('chat'),null);Net.set(rp('chan'),null);
     Object.keys(S.players).forEach(u=>Net.set(rp('priv/'+u),null));lobbyPub()},
-  dexF:v=>{U.dexF=v;render()},dexCard:v=>{if(R[v])revFinal(v,true,1)},
-  revTap:()=>revStop(),revClose:()=>{$('#rev').innerHTML='';U.rev=null},revShow:()=>{const me=PJ(S.priv&&S.priv.j);if(me)revFinal(me.role,true)},
+  dexF:v=>{U.dexF=v;render()},dexCard:v=>{if(R[v])roleDetail(v)},noop:()=>{},
+  revTap:()=>revStop(),revClose:()=>{$('#rev').innerHTML='';U.rev=null},revShow:()=>{const me=PJ(S.priv&&S.priv.j);if(me)roleDetail(me.role,'あなたの役職')},
   memo:()=>{U.memo=true;U.chat=false;renderOverlay(true)},memoClose:()=>{U.memo=false;render()},
   mTab:v=>{U.mtab=v;renderOverlay(true)},
   mk:v=>{const[s,m]=v.split(':'),M=memo(),r=M.p[s]=M.p[s]||{};r.mk=r.mk===m?'':m;memoSave();renderOverlay(true)},
@@ -1083,7 +1166,7 @@ const ACT={
   dexOpen:()=>{U.menu=false;U.dex=true;render()},dexClose:()=>{U.dex=false;render()}
 };
 function saveCfg(){LS.set('jo_counts',U.counts);LS.set('jo_cfg',U.cfg);lobbyPub();render()}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const a=el.dataset.a;if(a==='roleTg')e.preventDefault();if(ACT[a])ACT[a](el.dataset.v,el,e)});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&el.dataset.a==='revClose'&&el.classList.contains('rd')&&e.target!==el)return;if(!el||el.disabled)return;const a=el.dataset.a;if(a==='roleTg')e.preventDefault();if(ACT[a])ACT[a](el.dataset.v,el,e)});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.f==='img'){const f=e.target.files&&e.target.files[0];if(f)loadImg(f);return}});
 document.addEventListener('change',e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;const M=memo(),[k,s]=m.split(':');
   if(k==='co'){(M.p[s]=M.p[s]||{}).co=e.target.value;memoSave();renderOverlay(true)}
