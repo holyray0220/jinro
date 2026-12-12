@@ -277,7 +277,7 @@ const PRESETS=[
 ].map(([name,desc,r])=>({name,desc,r,n:Object.values(r).reduce((a,b)=>a+b,0)}));
 
 /* ===================== 状態 ===================== */
-const DEF_CFG={noFirstKill:true,reveal:false,showComp:true,showVotes:true,talk:240};
+const DEF_CFG={randLovers:false,noFirstKill:true,reveal:false,showComp:true,showVotes:true,talk:240};
 const U={screen:'home',img:LS.get('jo_img',null),name:LS.get('jo_name',''),counts:LS.get('jo_counts',{}),cfg:Object.assign({},DEF_CFG,LS.get('jo_cfg',{})),tab:'preset',level:'normal',sel:[],opt:null,k:null,showRole:null,chat:false,ch:null,seen:LS.get('jo_seen',{}),err:'',menu:false,dex:false,quitAsk:false};
 const S={uid:null,code:null,host:null,players:{},pub:null,priv:null,unsub:[],chats:{},chatUnsub:{}};
 const amHost=()=>S.host&&S.host===S.uid;
@@ -303,7 +303,7 @@ function publish(){
 }
 function buildPub(){
   const reveal=G.cfg.reveal||G.over;
-  return {phase:G.phase,d:G.d,night:G.night?G.night.no:0,ann:G.ann,comp:G.cfg.showComp?G.comp:null,
+  return {phase:G.phase,d:G.d,night:G.night?G.night.no:0,ann:G.ann,comp:G.cfg.showComp?G.comp:null,rl:!!G.cfg.randLovers,
     gid:G.gid,hist:G.hist||[],players:G.ps.map(p=>({s:p.id,name:p.name,u:p.uid,alive:p.alive,dd:p.alive?null:p.dd,dk:p.alive?null:p.dk,role:(!p.alive&&reveal)||G.over?p.role:null})),
     timer:G.timer||null,prog:G.kind?{done:G.need.filter(s=>G.done[s]).length,need:G.need.length}:null,
     hunter:G.kind==='hunter'?nm(G.need[0]):null,over:G.over?overInfo():null,ak:G.ak};
@@ -384,7 +384,7 @@ function spec(p,kind,opt){
   case 'witch':return {label:'薬を使いますか？',info:nk?'初日の夜は毒薬を使えません。':'',opts:[{v:'heal',l:'回復薬（一晩守る）',dis:!p.heal},{v:'poison',l:'毒薬（1人を殺す）',dis:!p.poison||nk},{v:'none',l:'使わない'}],
     cands:opt==='heal'?al.map(x=>x.id):others,picks:opt==='heal'||opt==='poison'?1:0,
     done:(s,o)=>{if(o==='none')return '今夜は薬を使いませんでした。';act();if(o==='heal'){p.heal=false;N.guard.push(s[0]);log(`魔女${p.name}が回復薬を${nm(s[0])}に`);return `${nm(s[0])} に回復薬を使いました。`}p.poison=false;N.poison.push(s[0]);log(`魔女${p.name}が毒薬を${nm(s[0])}に`);return `${nm(s[0])} に毒薬を盛りました。`}};
-  case 'cupid':return first?{label:'恋人にする2人を選んでください（自分も可）',cands:al.map(x=>x.id),picks:2,done:s=>{act();N.cupid=s;log(`キューピッドが${nm(s[0])}と${nm(s[1])}を恋人に`);return `${nm(s[0])} と ${nm(s[1])} を恋人にしました。`}}:dummy();
+  case 'cupid':return first&&al.filter(x=>x.lover==null).length>=2?{label:'恋人にする2人を選んでください（自分も可）',info:G.ps.some(x=>x.lover!=null)?'すでに恋人になっている人は選べません。':'',cands:al.filter(x=>x.lover==null).map(x=>x.id),picks:2,done:s=>{act();N.cupid=s;log(`キューピッドが${nm(s[0])}と${nm(s[1])}を恋人に`);return `${nm(s[0])} と ${nm(s[1])} を恋人にしました。`}}:dummy();
   case 'gambler':return first?{label:'勝つ陣営を予想してください',opts:['村人陣営','人狼陣営','第三陣営'].map(v=>({v,l:v})),done:(s,o)=>{p.bet=o;log(`賭博師${p.name}は${o}に賭けた`);return `${o}に賭けました。`}}:dummy();
   case 'crush':return first?one('一目惚れした相手を1人選んでください',t=>{p.crushT=t;log(`一目惚れ${p.name}が${nm(t)}を選んだ`);return `${nm(t)} が最後まで生き残れば、あなたも勝利です。`}):dummy();
   case 'mimic':return first?one('ものまねする人を1人選んでください',t=>{p.mimicT=t;log(`ものまね師${p.name}が${nm(t)}を選んだ`);return `${nm(t)} が死んだら、その役職を引き継ぎます。`}):dummy();
@@ -423,6 +423,7 @@ function hostStart(players){
     gid:Date.now(),hist:[],cfg:Object.assign({},U.cfg),comp:Object.assign({},U.counts),d:0,phase:'ann',log:[],oil:[],pendingH:[],rage:false,lastExec:[],hadSeer:roles.includes('seer'),
     akn:0,ak:null,kind:null,need:[],done:{},sig:{},res:{},silenced:[],defended:[],agit:[],shield:{},votes:{},cands:[],stamp:'配役'};
   G.ps.forEach(p=>{if(p.role==='bounty')p.bt=pick(G.ps.filter(x=>x.id!==p.id)).id;if(p.role==='heir')p.ht=pick(G.ps.filter(x=>x.id!==p.id)).id});
+  if(G.cfg.randLovers&&G.ps.length>=2){const[a,b]=shuffle(G.ps.slice()).slice(0,2);a.lover=b.id;b.lover=a.id;a.lsrc=b.lsrc='rand';log(`恋人（ランダム）：${a.name}と${b.name}`);[a,b].forEach((x,i)=>tell(x,`あなたは ${(i?a:b).name} と恋人になりました。役職はそのまま、2人で生き残れば勝利。相手が死ぬと後を追います。恋人チャットが使えます。`))}
   announce('役職が配られました',[{t:'画面上の「あなたの役職」を、周りに見られないように確認してください。'},{t:'全員が確認できたら、ホストが夜をはじめます。'}],'night');
 }
 function announce(title,lines,next){G.phase='ann';G.kind=null;G.ann={title,lines,next};publish()}
@@ -471,7 +472,7 @@ function settle(){
 }
 function resolveNight(){
   const N=G.night;G.dead=[];const prot=new Set(N.guard);G.stamp=`${N.no}日目の朝`;
-  if(N.cupid){const[a,b]=N.cupid.map(P);if(a.id!==b.id){a.lover=b.id;b.lover=a.id;[a,b].forEach((x,i)=>tell(x,`キューピッドの矢が刺さりました。あなたは ${(i?a:b).name} と恋人です。2人で生き残れば勝利。相手が死ぬと後を追います。恋人チャットが使えます。`))}}
+  if(N.cupid){const[a,b]=N.cupid.map(P);if(a.id!==b.id&&a.lover==null&&b.lover==null){a.lover=b.id;b.lover=a.id;a.lsrc=b.lsrc='cupid';[a,b].forEach((x,i)=>tell(x,`キューピッドの矢が刺さりました。あなたは ${(i?a:b).name} と恋人です。2人で生き残れば勝利。相手が死ぬと後を追います。恋人チャットが使えます。`))}}
   const al0=alive();
   alive().filter(x=>x.role==='dreamer').forEach(x=>{const o=al0.filter(y=>y.id!==x.id);if(o.length){const t=pick(o);tell(x,`夢のお告げ：${t.name} は「${R[t.role].n}」`)}});
   let tg=[];
@@ -577,7 +578,7 @@ function checkWin(){
     else if(!wv.length)key='village';
     else if(wv.length>=al.length-wv.length)key='wolf';
     if(!key)return null;
-    if(key!=='draw'){const lv=G.ps.filter(p=>p.lover!=null);if(lv.length&&lv.every(p=>p.alive))key='lovers';else if(al.some(p=>FOXES.includes(p.role)))key='fox'}
+    if(key!=='draw'){if(G.ps.some(p=>p.lover!=null&&p.alive&&P(p.lover).alive))key='lovers';else if(al.some(p=>FOXES.includes(p.role)))key='fox'}
   }
   return result(key,sid);
 }
@@ -586,7 +587,7 @@ function result(key,sid){
   if(key==='village')add(p=>p.team==='village'&&!p.cult);
   if(key==='wolf'){add(p=>p.team==='wolf'&&!p.cult);const wv=alive().filter(isPack);if(wv.length===1&&wv[0].role==='lone')W.add(wv[0].id)}
   if(key==='fox')add(p=>p.team==='fox');
-  if(key==='lovers')add(p=>p.lover!=null||p.role==='cupid');
+  if(key==='lovers'){add(p=>p.lover!=null&&p.alive&&P(p.lover).alive);if(ps.some(p=>p.lsrc==='cupid'&&W.has(p.id)))add(p=>p.role==='cupid')}
   if(key==='cult')add(p=>p.cult||p.role==='cult');
   if(sid!=null)W.add(sid);
   const cat=CAT[key]||'第三陣営',extra=[];
@@ -708,7 +709,7 @@ function rolesHTML(n){
   return `<div class="sum"><div class="row" style="justify-content:space-between"><b>${tot} / ${n}人</b><span class="mute"><span class="c-v">村${fc.v}</span>・<span class="c-w">狼${fc.w}</span>・<span class="c-t">第三${fc.t}</span></span></div>
   <div class="bar">${['v','w','t'].map(f=>`<i class="f-${f}" style="width:${tot?fc[f]/Math.max(tot,n)*100:0}%"></i>`).join('')}</div>${err?`<p class="err">${err}</p>`:'<p class="mute">準備OK</p>'}</div>
   <div class="tabs">${[['preset','おすすめ部屋'],['custom','自分で選ぶ'],['random','おまかせ']].map(([k,l])=>`<button class="${U.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</div>${body}
-  <div class="card"><b>ルール設定</b>${tog('noFirstKill','初日の夜は襲撃なし','人狼・殺人鬼・毒・放火は2日目の夜から')}${tog('showVotes','誰が誰に投票したか公開','')}${tog('reveal','死亡時に役職を公開','')}${tog('showComp','配役を全員に公開','')}
+  <div class="card"><b>ルール設定</b>${tog('noFirstKill','初日の夜は襲撃なし','人狼・殺人鬼・毒・放火は2日目の夜から')}${tog('showVotes','誰が誰に投票したか公開','')}${tog('reveal','死亡時に役職を公開','')}${tog('showComp','配役を全員に公開','')}${tog('randLovers','恋人をランダムで1組つくる','役職とは別に、開始時にランダムな2人を恋人にする')}
   <div class="tog"><div><b>議論時間</b><div class="mute">${fmt(U.cfg.talk)}</div></div><div class="ctr"><button data-a="talk" data-v="-30" aria-label="短く">−</button><button data-a="talk" data-v="30" aria-label="長く">＋</button></div></div></div>
   <button class="btn big" data-a="start" ${err?'disabled':''}>ゲーム開始</button>`;
 }
@@ -774,14 +775,14 @@ function dexHTML(){
   <div class="tabs" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['all',`すべて ${IDS.length}`],['v','村人'],['w','人狼'],['t','第三']].map(([k,l])=>`<button class="${f===k?'on':''}" data-a="dexF" data-v="${k}">${l}</button>`).join('')}</div>
   <p class="mute">カードをタップすると大きく表示して、能力を確認できます。</p>
   <div class="gal">${list.map(id=>`<button class="gc" data-a="dexCard" data-v="${id}" aria-label="${R[id].n}">${cardSVG(id)}</button>`).join('')}</div>
-  <div class="card"><b>勝敗の決まり方</b><p class="mute">人狼が全滅 → 村人陣営の勝ち。人狼の数が人間以上 → 人狼陣営の勝ち。殺人鬼・放火魔が生きている間は決着しない。決着時に恋人2人が生存なら恋人の勝ち、そうでなく妖狐か子狐が生存なら妖狐の勝ち。コウモリ・賭博師・賞金稼ぎ・天邪鬼・身代わり・遺産相続人・詐欺師・野次馬・一目惚れは条件を満たせば追加で勝利。</p></div>`;
+  <div class="card"><b>勝敗の決まり方</b><p class="mute">人狼が全滅 → 村人陣営の勝ち。人狼の数が人間以上 → 人狼陣営の勝ち。殺人鬼・放火魔が生きている間は決着しない。決着時に恋人が2人そろって生存していればその恋人たちの勝ち（キューピッドも一緒に勝利）、そうでなく妖狐か子狐が生存なら妖狐の勝ち。コウモリ・賭博師・賞金稼ぎ・天邪鬼・身代わり・遺産相続人・詐欺師・野次馬・一目惚れは条件を満たせば追加で勝利。</p></div>`;
 }
 function renderOverlay(force){
   const o=$('#ovl');
   if(U.menu){
     const st=S.st||{};
     o.innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet" style="height:auto;max-height:85vh"><div class="top"><h2>メニュー</h2><button class="mini" data-a="menuClose">閉じる</button></div>
-    <p class="mute">部屋コード ${esc(S.code)}</p>${st.comp?`<div class="card"><b>この村の配役</b><p class="mute" style="margin:2px 0 8px">タップすると詳しい説明が見られます</p><div class="cgrid">${IDS.filter(id=>st.comp[id]).map(id=>`<button class="gc cg" data-a="dexCard" data-v="${id}">${cardSVG(id)}${st.comp[id]>1?`<span class="cnt">×${st.comp[id]}</span>`:''}</button>`).join('')}</div></div>`:''}
+    <p class="mute">部屋コード ${esc(S.code)}</p>${st.comp?`<div class="card"><b>この村の配役</b><p class="mute" style="margin:2px 0 8px">タップすると詳しい説明が見られます</p><div class="cgrid">${IDS.filter(id=>st.comp[id]).map(id=>`<button class="gc cg" data-a="dexCard" data-v="${id}">${cardSVG(id)}${st.comp[id]>1?`<span class="cnt">×${st.comp[id]}</span>`:''}</button>`).join('')}</div></div>`:''}${st.rl?`<div class="card"><b>💞 恋人ランダム：あり</b><p class="mute">開始時に誰か2人が恋人になっています。2人とも生き残ると恋人の勝ち。片方が死ぬともう片方も後を追います。</p></div>`:''}
     <button class="btn sub" data-a="dexOpen">役職図鑑</button>
     ${U.quitAsk?`<p class="err">この端末を部屋から外しますか？${amHost()?'（ホストが抜けるとゲームは止まります）':''}</p><div class="row"><button class="btn ghost" data-a="quitNo">やめる</button><button class="btn" data-a="leave">退室する</button></div>`:'<button class="btn ghost" data-a="quit">退室する</button>'}</div></div>`;
     return;
