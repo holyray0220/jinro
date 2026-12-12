@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>オンライン人狼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#15131f;--panel:#211e30;--panel2:#2a2640;--line:#3a3552;--ink:#f2ebda;--mute:#a8a1bb;--lamp:#f0a83a;--v:#6fa8e8;--w:#e3584c;--t:#bb8de8;--ok:#7cc79a}
+body.day{color-scheme:light;--bg:#ebdfc3;--panel:#f8f0dc;--panel2:#f1e5c9;--line:#d4c39f;--ink:#2b2117;--mute:#6c604c;--lamp:#b5581a;--v:#2f6fb8;--w:#b8322a;--t:#7b48b0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",system-ui,sans-serif;font-size:16px;line-height:1.6;overflow-x:clip;transition:background .4s}
+#app{max-width:560px;margin:0 auto;padding:12px 16px 96px;min-height:100vh}
+h1,h2,.disp{font-family:"Dela Gothic One",system-ui,sans-serif;font-weight:400;line-height:1.1;letter-spacing:.02em;margin:0}
+h1{font-size:40px}h2{font-size:24px;margin:4px 0 12px}
+p{margin:.4em 0}
+.mute{color:var(--mute);font-size:14px}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--lamp);color:#1b1206;font-weight:700;font-size:17px;line-height:1.2;font-family:inherit;padding:12px 16px;margin:10px 0;cursor:pointer}
+.btn.big{min-height:62px;font-size:19px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.sub{background:var(--panel2);color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center}
+.row>.btn{flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.top .tag{font-weight:700;color:var(--lamp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.top .row{flex:none}
+.mini{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;min-height:40px;padding:0 12px;font-family:inherit;font-size:14px;cursor:pointer;position:relative}
+.badge{position:absolute;top:-6px;right:-6px;background:var(--w);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px}
+.hero{margin:-12px -16px 8px;padding:20px 24px}
+.hero svg{display:block;width:100%;height:160px}
+.gl{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;font-family:"Dela Gothic One";font-size:16px;color:#fff}
+.gl.L{width:76px;height:76px;font-size:36px}
+.f-v{background:var(--v)}.f-w{background:var(--w)}.f-t{background:var(--t)}
+.c-v{color:var(--v)}.c-w{color:var(--w)}.c-t{color:var(--t)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.tabs button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.preset{cursor:pointer;text-align:left;width:100%;color:inherit;font:inherit}
+.preset.fit{border-color:var(--lamp)}
+.preset .nm{font-weight:700;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{font-size:12px;border-radius:99px;padding:2px 9px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.chip.v{border-color:var(--v)}.chip.w{border-color:var(--w)}.chip.t{border-color:var(--t)}
+.rl{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rl:first-of-type{border-top:0}
+.rl .tx{flex:1}.rl .tx b{display:block}.rl .tx span{font-size:12.5px;color:var(--mute);display:block;line-height:1.45}
+.ctr{display:flex;align-items:center;gap:4px}
+.ctr button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:20px;cursor:pointer}
+.ctr b{width:24px;text-align:center}
+.sum{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 4px;border-bottom:1px solid var(--line)}
+.bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--panel2);margin:6px 0}
+.bar i{display:block}
+.inp{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;font-family:inherit;padding:0 14px}
+.code{font-family:"Dela Gothic One";font-size:56px;letter-spacing:.12em;text-align:center;line-height:1.1}
+.rolecard{text-align:center;padding:18px 16px}
+.rolecard .disp{font-size:30px;margin:8px 0 2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.pk{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:16px;font-family:inherit;cursor:pointer;padding:6px;word-break:break-all}
+.pk.on{border-color:var(--lamp);background:var(--lamp);color:#1b1206}
+.pk:disabled{opacity:.35}
+.opts{display:grid;gap:8px;margin:10px 0}
+.msg{border-left:4px solid var(--lamp);background:var(--panel2);padding:8px 12px;border-radius:8px;margin:6px 0;font-size:15px}
+.res{font-size:19px;font-weight:700;text-align:center;padding:14px 8px;white-space:pre-line}
+.timer{font-family:"Dela Gothic One";font-size:clamp(64px,22vw,104px);text-align:center;line-height:1;margin:12px 0;font-variant-numeric:tabular-nums}
+.timer.end{color:var(--w)}
+.plist{display:flex;flex-wrap:wrap;gap:6px}
+.plist>span{padding:5px 12px 5px 5px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:14px}
+.plist>span.dead{opacity:.45;text-decoration:line-through}
+.plist>span.me{border-color:var(--lamp)}
+.line{font-size:17px;margin:8px 0;white-space:pre-line}
+.big{font-family:"Dela Gothic One";font-size:28px;margin:4px 0}
+.hostbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--panel);border-top:2px solid var(--lamp);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+.hostbar .in{max-width:560px;margin:0 auto}
+.hostbar .btn{margin:6px 0;min-height:46px}
+.hostbar small{color:var(--lamp);font-weight:700}
+.win{text-align:center;padding:16px 8px}
+.win .disp{font-size:clamp(32px,10vw,46px);margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:middle}
+.wb{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.wb.y{background:var(--lamp);color:#1b1206}.wb.n{background:var(--panel2);color:var(--mute)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:560px;height:85vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px;display:flex;flex-direction:column}
+.chatlog{flex:1;overflow:auto;padding:8px 0;display:flex;flex-direction:column;gap:6px}
+.bub{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px;max-width:85%;align-self:flex-start;word-break:break-word}
+.bub.me{align-self:flex-end;background:var(--panel2);border-color:var(--lamp)}
+.bub b{font-size:12px;color:var(--mute);display:block}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.sw{width:56px;height:32px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--ok)}.sw.on::after{left:28px}
+details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.log{font-size:13px;color:var(--mute);line-height:1.7}
+.err{color:var(--w);font-size:14px;font-weight:700}
+.av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;overflow:hidden;flex:none;vertical-align:middle;margin-right:6px;border:1.5px solid var(--line)}
+.av.L{width:40px;height:40px;margin:0}.av img{width:100%;height:100%;object-fit:cover}.av.ph{background-size:cover;background-position:center}.av i{display:grid;place-items:center;width:100%;height:100%;font-style:normal;color:#fff;font-weight:700;font-size:13px}
+.plist>span{display:inline-flex;align-items:center}
+.pk{display:flex;align-items:center;justify-content:center;gap:2px}.pk .av{width:30px;height:30px}
+.avpick{width:84px;height:84px;border-radius:50%;flex:none;border:2px dashed var(--lamp);display:grid;place-items:center;overflow:hidden;cursor:pointer;text-align:center;font-size:13px;color:var(--lamp);line-height:1.3}
+.avpick img{width:100%;height:100%;object-fit:cover}
+.avbtn{display:inline-flex;align-items:center;margin-top:8px}
+.bubw{display:flex;gap:6px;align-items:flex-end;max-width:90%}.bubw.me{align-self:flex-end}.bubw .bub{max-width:100%}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}@media(min-width:520px){.gal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gc{border:0;padding:0;background:none;cursor:pointer;display:block}.gc svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
+.tcs{width:150px;margin:0 auto 6px;cursor:pointer}.tcs svg{width:100%;height:auto;display:block}
+.rv{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 38%,#2b2148,#07060c 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;color:#f2ebda;overflow:auto}
+.rvt{font-family:"Dela Gothic One";font-size:22px;color:#e2c070;margin:0}
+.rvd{max-width:320px;font-size:14px;color:#cfc7dd;text-align:center;margin:0}
+.tc{width:min(64vw,280px,calc((100vh - 260px)*.6));aspect-ratio:3/5;filter:drop-shadow(0 14px 30px rgba(0,0,0,.7))}
+.tc svg{width:100%;height:100%;display:block}
+.tc.final{animation:flip .8s cubic-bezier(.2,.8,.2,1)}
+.tc.final.f-vg{filter:drop-shadow(0 0 26px rgba(120,180,255,.75))}.tc.final.f-wg{filter:drop-shadow(0 0 26px rgba(255,90,80,.8))}.tc.final.f-tg{filter:drop-shadow(0 0 26px rgba(200,150,255,.8))}
+@keyframes flip{0%{transform:perspective(900px) rotateY(90deg) scale(.85)}60%{transform:perspective(900px) rotateY(-8deg) scale(1.04)}100%{transform:perspective(900px) rotateY(0) scale(1)}}
+@media (prefers-reduced-motion:reduce){.tc.final{animation:none}}
+.mrow{border-top:1px solid var(--line);padding:10px 0}.mrow.dead .mh b{text-decoration:line-through;opacity:.6}
+.mh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.tg{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--panel2);border:1px solid var(--line)}
+.tg.v{border-color:var(--v);color:var(--v)}.tg.w{border-color:var(--w);color:var(--w)}
+.mk{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.mc{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-family:inherit;font-size:14px;cursor:pointer}
+.mc.on{background:var(--ink);color:var(--bg)}.mc.on.v{background:var(--v);color:#fff;border-color:var(--v)}.mc.on.w{background:var(--w);color:#fff;border-color:var(--w)}
+.sel{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;font-family:inherit;padding:0 8px}
+.rr{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.lantern{width:70px;height:70px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 45%,var(--lamp),transparent 68%);animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.12);opacity:.75}}
+@media (prefers-reduced-motion:reduce){.lantern{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><p>読み込み中…</p></div>
+<div id="ovl"></div>
+<div id="rev"></div>
+<script type="module">
+/* ============================================================
+   ★ ここに Firebase の設定を貼り付けてください（README 参照）
+   ============================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB6SOmpjucgkiUhmAX5kUD9KZ9TGUqD-W8",
+  authDomain: "jinro-online-17180.firebaseapp.com",
+  databaseURL: "https://jinro-online-17180-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "jinro-online-17180",
+  appId: "1:643892629746:web:fd03b9ebd15cc1092e406b"
+};
+/* ============================================================ */
+
+const FB='https://www.gstatic.com/firebasejs/10.12.2';
+const MOCK=new URLSearchParams(location.search).has('mock');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const SS=MOCK?{get(k,d){try{const v=sessionStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}}:LS;
+const J=o=>JSON.stringify(o),PJ=s=>{try{return JSON.parse(s)}catch(e){return null}};
+
+/* ===================== 通信 ===================== */
+function MockNet(){
+  const PRE='m:',subs=[];
+  const tree=()=>{const t={};Object.keys(localStorage).filter(k=>k.startsWith(PRE)).sort((a,b)=>a.length-b.length).forEach(k=>{const ks=k.slice(PRE.length).split('/');let a=t;for(let i=0;i<ks.length-1;i++){if(typeof a[ks[i]]!=='object'||!a[ks[i]])a[ks[i]]={};a=a[ks[i]]}a[ks[ks.length-1]]=PJ(localStorage.getItem(k))});return t};
+  const at=(o,p)=>p.split('/').reduce((a,k)=>a==null?undefined:a[k],o);
+  const fire=()=>{const t=tree();subs.forEach(s=>{const v=at(t,s.p)??null,j=J(v);if(j!==s.last){s.last=j;try{s.cb(PJ(j))}catch(e){console.error(e)}}})};
+  addEventListener('storage',e=>{if(!e.key||e.key.startsWith(PRE))fire()});
+  const set=(p,v)=>{Object.keys(localStorage).filter(k=>k===PRE+p||k.startsWith(PRE+p+'/')).forEach(k=>localStorage.removeItem(k));if(v!=null)localStorage.setItem(PRE+p,J(v));setTimeout(fire,0);return Promise.resolve()};
+  let uid=SS.get('mock_uid',null);if(!uid){uid='u'+Math.random().toString(36).slice(2,9);SS.set('mock_uid',uid)}
+  return {uid,on(p,cb){const s={p,cb,last:undefined};subs.push(s);setTimeout(fire,0);return()=>{const i=subs.indexOf(s);if(i>=0)subs.splice(i,1)}},
+    get:p=>Promise.resolve(at(tree(),p)??null),set,
+    push:(p,v)=>set(p+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v)};
+}
+async function FireNet(){
+  const [A,AU,D]=await Promise.all([import(FB+'/firebase-app.js'),import(FB+'/firebase-auth.js'),import(FB+'/firebase-database.js')]);
+  const app=A.initializeApp(FIREBASE_CONFIG),auth=AU.getAuth(app),cred=await AU.signInAnonymously(auth),db=D.getDatabase(app),r=p=>D.ref(db,p);
+  return {uid:cred.user.uid,on:(p,cb)=>D.onValue(r(p),s=>cb(s.val()),e=>{console.warn('listen',p,e.code);cb(null)}),
+    get:async p=>(await D.get(r(p))).val(),set:(p,v)=>D.set(r(p),v),push:(p,v)=>D.push(r(p),v)};
+}
+let Net=null;
+
+/* ===================== 役職 ===================== */
+const R={};
+const role=(id,n,k,f,team,d,o={})=>{R[id]=Object.assign({id,n,k,f,team,d},o)};
+role('villager','村人','村','v','village','特別な能力はない。推理と発言で人狼を追い詰めよう。');
+role('seer','占い師','占','v','village','毎晩1人を占い「人狼」か「人間」かを知る（結果は夜明けに届く）。妖狐・子狐を占うと呪い殺せる。');
+role('sage','賢者','賢','v','village','毎晩1人を占い、その人の正確な役職名を知る。妖狐も呪い殺せる。');
+role('apprentice','見習い占い師','見','v','village','占い師が全員死ぬと、次の夜から占い師になる。');
+role('pseer','ポンコツ占い師','占','v','village','自分を占い師だと思い込んでいる村人。本人には「占い師」と表示され、占い結果はでたらめ。');
+role('medium','霊媒師','霊','v','village','毎晩、前日に処刑された人が「人狼」か「人間」かを知る。');
+role('knight','騎士','騎','v','village','毎晩自分以外の1人を護衛し、人狼と殺人鬼の襲撃から守る。');
+role('doctor','医者','医','v','village','毎晩1人を守る（自分も可）。ただし前の夜と同じ人は守れない。');
+role('twin','双子','双','v','village','もう1人の双子が誰か知っていて、2人だけの秘密チャットが使える。');
+role('nekomata','猫又','猫','v','village','人狼に襲われると人狼1人を、処刑されるとランダムな1人を道連れにする。');
+role('baker','パン屋','麦','v','village','生きている間、毎朝「パンが焼けた」と全員に知らされる。');
+role('witch','魔女','魔','v','village','回復薬（1人を一晩守る）と毒薬（1人を殺す）を1回ずつ使える。');
+role('hunter','ハンター','狩','v','village','死亡したとき、1人を道連れにできる。');
+role('elder','長老','長','v','village','人狼の襲撃を1回だけ耐える。');
+role('prince','王子','王','v','village','1回だけ処刑を免れる（その時に王子だと公開される）。');
+role('mayor','町長','町','v','village','投票が2票分になる。');
+role('detective','探偵','探','v','village','毎晩2人を選び、同じ陣営かどうかを知る。');
+role('watcher','見張り','見','v','village','毎晩1人を見張り、その人が夜に能力で動いたかを知る。');
+role('cursed','呪われし者','呪','v','village','人狼に襲われると死なずに人狼になる。それまでは村人陣営。');
+role('redhood','赤ずきん','赤','v','village','人狼に襲われて死んでも、その後に人狼が1人でも処刑されると1回だけ復活する。');
+role('lawyer','弁護士','弁','v','village','毎晩自分以外の1人を選ぶ。翌日その人が処刑に決まっても、弁護で取り消される。');
+role('dreamer','夢見人','夢','v','village','毎晩、ランダムな誰か1人の名前と役職を夢で知る。');
+role('eavesdrop','聞き耳','耳','v','village','毎晩、人狼が誰を襲おうとしたかを知る（誰が人狼かは分からない）。');
+role('coroner','検死官','検','v','village','毎朝、昨夜死んだ人の死因を知る。');
+role('silencer','口封じ','封','v','village','毎晩1人を選ぶ。その人は翌日投票できない。');
+role('judge','裁判官','裁','v','village','1回だけ、投票のときに裁判権を使い、その日の処刑を2人にできる。');
+role('wolf','人狼','狼','w','wolf','夜に仲間と1人を襲撃する。人狼チャットで相談できる。',{pack:1});
+role('bigwolf','大狼','大','w','wolf','占われても「人間」と出る人狼。',{pack:1});
+role('cub','子狼','仔','w','wolf','死亡すると、次の夜は人狼が2人襲撃できる。',{pack:1});
+role('cursewolf','呪狼','祟','w','wolf','自分を占った占い師・賢者を呪い殺す人狼。',{pack:1});
+role('wisewolf','智狼','智','w','wolf','襲撃した相手の役職を知ることができる人狼。',{pack:1});
+role('madman','狂人','狂','w','wolf','人間だが人狼陣営。人狼が誰かは知らない。占いでは「人間」。');
+role('fanatic','狂信者','信','w','wolf','人間だが人狼陣営。人狼が誰かを知っている（人狼は知らないし、チャットにも入れない）。');
+role('whisper','囁き狂人','囁','w','wolf','人間だが人狼陣営。人狼チャットに参加して人狼と相談できる。占いでは「人間」。');
+role('agitator','扇動者','扇','w','wolf','人狼陣営（人狼は知らない）。毎晩1人を選び、翌日の投票でその人に1票上乗せする。');
+role('illusion','幻術師','幻','w','wolf','人狼陣営（人狼は知らない）。毎晩1人を選び、その夜その人への占い結果を逆にする。');
+role('powerful','権力者','権','w','wolf','人狼陣営（人狼は知らない）。1回だけ、投票のときにその日の処刑を取りやめにできる。');
+role('blackcat','黒猫','黒','w','wolf','人狼陣営の猫（人狼は知らない）。占いでは「人間」。処刑されると、村人陣営の誰か1人をランダムで道連れにする。');
+role('fox','妖狐','狐','t','fox','人狼に襲われても死なない。占われると死ぬ。決着時に生きていれば勝利を奪う。妖狐チャットあり。');
+role('kitsune','子狐','仔','t','fox','妖狐の仲間。毎晩占いができるが、人狼に襲われると死ぬ。');
+role('immoral','背徳者','背','t','fox','妖狐が誰かを知っている（チャットには入れない）。妖狐側が全滅すると後を追う。');
+role('cupid','キューピッド','弓','t','lovers','初日の夜に2人を恋人にする。恋人2人が最後まで生き残れば共に勝利。恋人には専用チャットができる。');
+role('jester','てるてる','照','t','jester','処刑されたらその瞬間に単独勝利。うまく怪しまれよう。');
+role('killer','殺人鬼','殺','t','killer','毎晩1人を殺す。人狼に襲われない。最後の2人に残れば単独勝利。');
+role('arson','放火魔','火','t','arson','毎晩1人に油をまくか、油をまいた全員に火をつける。最後の2人に残れば単独勝利。');
+role('cult','教祖','教','t','cult','毎晩1人を信者に勧誘する。生存者全員が信者になれば勝利。信者とは教団チャットで話せる。');
+role('lone','一匹狼','孤','t','lone','人狼として襲撃に加わるが人狼チャットには入れない。人狼陣営の勝利時に生き残った人狼が自分だけなら勝利。',{pack:1});
+role('bat','コウモリ','蝠','t','bat','決着時に生きていれば、どの陣営が勝っても一緒に勝利。');
+role('gambler','賭博師','賭','t','gambler','初日の夜にどの陣営が勝つかを予想する。当たれば一緒に勝利。');
+role('bounty','賞金稼ぎ','賞','t','bounty','ランダムな標的が与えられる。標的が処刑されれば勝利（自分の生死は問わない）。');
+role('amanojaku','天邪鬼','天','t','ama','生き残り、かつ村人陣営が勝たなければ勝利。');
+role('scapegoat','身代わり','身','t','goat','毎晩1人を選ぶ。翌日その人が処刑されたら、代わりに自分が死んで勝利が確定する。');
+role('mimic','ものまね師','真','t','none','初日の夜に1人を選ぶ。その人が死ぬと、その役職と陣営を引き継ぐ。引き継げなければ敗北。');
+role('heir','遺産相続人','遺','t','heir','指定された1人が死ねば勝利（自分の生死は問わない）。');
+role('swindler','詐欺師','詐','t','swindle','3日目の投票まで生き残り、それまで1票も入らなければ勝利。');
+role('gawker','野次馬','野','t','gawk','自分が投票した人が3回処刑されたら勝利。');
+const IDS=Object.keys(R);
+const FN={v:'村人陣営',w:'人狼陣営',t:'第三陣営'};
+const gl=(id,big)=>`<span class="gl f-${R[id].f}${big?' L':''}" aria-hidden="true">${R[id].k}</span>`;
+const FOXES=['fox','kitsune'];
+const CHAN={wolf:'人狼チャット',twin:'双子チャット',fox:'妖狐チャット',love:'恋人チャット',cult:'教団チャット',dead:'霊界チャット'};
+
+const PRESETS=[
+['はじめての人狼','ルール確認用の最小構成',{wolf:1,seer:1,villager:3}],
+['少人数スタンダード','狂人入りで嘘が生まれる6人村',{wolf:1,madman:1,seer:1,knight:1,villager:2}],
+['7人村','占い・霊媒・騎士がそろう基本形',{wolf:2,seer:1,medium:1,knight:1,villager:2}],
+['全員役職持ち','村人ゼロ。全員が何かを隠している',{wolf:1,bigwolf:1,madman:1,seer:1,medium:1,knight:1,nekomata:1,mayor:1}],
+['囁きの夜','囁き狂人が人狼チャットに潜り込む',{wolf:2,whisper:1,seer:1,medium:1,knight:1,twin:2}],
+['定番9人村','迷ったらこれ。王道のバランス',{wolf:2,madman:1,seer:1,medium:1,knight:1,villager:3}],
+['猫の村','猫又COが2人…本物か黒猫か',{nekomata:1,blackcat:1,wolf:2,seer:1,medium:1,knight:1,villager:2}],
+['赤ずきんの森','食べられても狼を吊れば復活',{redhood:1,wolf:2,madman:1,seer:1,medium:1,knight:1,villager:2}],
+['法廷の村','弁護士・裁判官・権力者が処刑を揺さぶる',{lawyer:1,judge:1,powerful:1,wolf:2,seer:1,medium:1,villager:2}],
+['ポンコツ占いの村','占い師が2人…どちらかはポンコツ',{seer:1,pseer:1,wolf:2,madman:1,medium:1,knight:1,villager:2}],
+['妖狐の潜む村','占いで狐を溶かせるか',{wolf:2,madman:1,fox:1,seer:1,medium:1,knight:1,villager:3}],
+['恋に落ちた村','キューピッドが結んだ恋が勝敗を変える',{cupid:1,wolf:2,madman:1,seer:1,medium:1,knight:1,villager:3}],
+['殺人鬼の夜','人狼と殺人鬼、夜の殺し屋が2組',{killer:1,wolf:2,madman:1,seer:1,witch:1,doctor:1,villager:3}],
+['探偵事務所','情報役職が多めの頭脳戦',{detective:1,watcher:1,eavesdrop:1,wolf:2,fanatic:1,seer:1,medium:1,knight:1,coroner:1}],
+['教団に呑まれる村','気づけば隣人が信者に',{cult:1,wolf:2,madman:1,seer:1,medium:1,knight:1,villager:4}],
+['幻と扇動','人狼の手下が情報と投票を狂わせる',{wolf:2,illusion:1,agitator:1,seer:1,sage:1,medium:1,knight:1,silencer:1,villager:2}],
+['欲望の村','身代わり・遺産相続人・詐欺師・野次馬',{scapegoat:1,heir:1,swindler:1,gawker:1,wolf:2,madman:1,seer:1,medium:1,knight:1,villager:2}],
+['狐と背徳の村','背徳者が狐を守る12人村',{fox:1,immoral:1,wolf:2,madman:1,seer:1,medium:1,knight:1,hunter:1,villager:3}],
+['混沌の宴','第三陣営3種＋恋人。何が起きるか分からない',{wolf:2,fanatic:1,fox:1,jester:1,cupid:1,seer:1,medium:1,knight:1,nekomata:1,villager:2}],
+['狼の群れ','特殊な人狼4種 vs 強い村',{wolf:1,cub:1,wisewolf:1,cursewolf:1,whisper:1,seer:1,sage:1,medium:1,knight:1,witch:1,elder:1,twin:2}],
+['ものまね劇場','ものまね師が誰かの死を待つ',{mimic:1,wolf:2,madman:1,seer:1,medium:1,knight:1,hunter:1,dreamer:1,villager:3}],
+['上級者カオス','村人なし。全役職が絡み合う',{wolf:1,bigwolf:1,cub:1,fanatic:1,fox:1,immoral:1,cupid:1,arson:1,seer:1,sage:1,medium:1,knight:1,witch:1,hunter:1,baker:1}],
+['第三陣営祭り','第三陣営6種。陣営が多すぎる',{wolf:2,lone:1,madman:1,fox:1,kitsune:1,killer:1,jester:1,bounty:1,bat:1,seer:1,medium:1,knight:1,doctor:1,villager:2}],
+['大人数パーティ','20人で遊ぶ大型村',{wolf:3,bigwolf:1,madman:1,whisper:1,fox:1,immoral:1,cupid:1,jester:1,seer:1,apprentice:1,medium:1,knight:1,witch:1,twin:2,redhood:1,baker:1,villager:1}]
+].map(([name,desc,r])=>({name,desc,r,n:Object.values(r).reduce((a,b)=>a+b,0)}));
+
+/* ===================== 状態 ===================== */
+const DEF_CFG={noFirstKill:true,reveal:false,showComp:true,showVotes:true,talk:240};
+const U={screen:'home',img:LS.get('jo_img',null),name:LS.get('jo_name',''),counts:LS.get('jo_counts',{}),cfg:Object.assign({},DEF_CFG,LS.get('jo_cfg',{})),tab:'preset',level:'normal',sel:[],opt:null,k:null,showRole:null,chat:false,ch:null,seen:LS.get('jo_seen',{}),err:'',menu:false,dex:false,quitAsk:false};
+const S={uid:null,code:null,host:null,players:{},pub:null,priv:null,unsub:[],chats:{},chatUnsub:{}};
+const amHost=()=>S.host&&S.host===S.uid;
+
+/* ===================== ホスト（審判）エンジン ===================== */
+let G=null;const HC={};
+const P=id=>G.ps[id];
+const nm=x=>(typeof x==='number'?P(x):x).name;
+const alive=()=>G.ps.filter(p=>p.alive);
+const isPack=p=>!!R[p.role].pack;
+const appear=t=>isPack(t)&&t.role!=='bigwolf'?'人狼':'人間';
+const log=s=>G.log.push(`${G.phase==='night'?G.d+1+'日目夜':G.d+'日目'}：${s}`);
+const tell=(p,t)=>{p.msgs.push(`【${G.stamp||'お知らせ'}】${t}`);if(p.msgs.length>40)p.msgs.shift()};
+const rp=(p)=>`rooms/${S.code}/${p}`;
+function hwrite(path,val){const j=J(val);if(HC[path]===j)return;HC[path]=j;Net.set(rp(path),val).catch(e=>console.warn('write',path,e))}
+
+function publish(){
+  if(!G)return;
+  hwrite('state',{j:J(G)});
+  hwrite('pub',{j:J(buildPub())});
+  G.ps.forEach(p=>hwrite('priv/'+p.uid,{j:J(buildPriv(p))}));
+  hwrite('chan',buildChan());
+}
+function buildPub(){
+  const reveal=G.cfg.reveal||G.over;
+  return {phase:G.phase,d:G.d,night:G.night?G.night.no:0,ann:G.ann,comp:G.cfg.showComp?G.comp:null,
+    gid:G.gid,hist:G.hist||[],players:G.ps.map(p=>({s:p.id,name:p.name,u:p.uid,alive:p.alive,dd:p.alive?null:p.dd,dk:p.alive?null:p.dk,role:(!p.alive&&reveal)||G.over?p.role:null})),
+    timer:G.timer||null,prog:G.kind?{done:G.need.filter(s=>G.done[s]).length,need:G.need.length}:null,
+    hunter:G.kind==='hunter'?nm(G.need[0]):null,over:G.over?overInfo():null,ak:G.ak};
+}
+function overInfo(){const w=G.over,W=new Set(w.winners);
+  return {title:w.title,cls:w.cls,note:w.note,log:G.log,rows:G.ps.map(p=>({u:p.uid,name:p.name,role:p.role,orig:p.orig,alive:p.alive,lover:p.lover!=null,cult:p.cult,win:W.has(p.id)}))}}
+function knows(p){
+  const L=[],others=f=>G.ps.filter(x=>x.id!==p.id&&f(x)),list=a=>a.map(x=>`${x.name}（${R[x.role].n}${x.alive?'':'・死亡'}）`).join('、')||'なし';
+  if(isPack(p)&&p.role!=='lone')L.push(`人狼の仲間：${list(others(x=>isPack(x)))}`);
+  if(p.role==='lone')L.push(`人狼は：${list(others(isPack))}（チャットには入れません）`);
+  if(p.role==='fanatic'||p.role==='whisper')L.push(`人狼は：${list(G.ps.filter(isPack))}`);
+  if(p.role==='twin')L.push(`双子：${list(others(x=>x.role==='twin'))}`);
+  if(FOXES.includes(p.role))L.push(`妖狐の仲間：${list(others(x=>FOXES.includes(x.role)))}`);
+  if(p.role==='immoral')L.push(`妖狐は：${list(G.ps.filter(x=>FOXES.includes(x.role)))}`);
+  if(p.role==='bounty')L.push(`標的：${nm(p.bt)}（この人が処刑されれば勝利）`);
+  if(p.role==='heir')L.push(`遺産の持ち主：${nm(p.ht)}（この人が死ねば勝利）`);
+  if(p.role==='mimic'&&p.mimicT!=null)L.push(`ものまね対象：${nm(p.mimicT)}`);
+  if(p.lover!=null)L.push(`恋人：${nm(p.lover)}（2人で生き残れば勝利。相手が死ぬと後を追う）`);
+  if(p.cult)L.push('あなたは教祖の信者です。勝利条件は「生存者全員が信者になること」です。');
+  if(p.role==='cult')L.push(`信者：${list(G.ps.filter(x=>x.cult))}`);
+  if(p.role==='gambler'&&p.bet)L.push(`予想：${p.bet}の勝利`);
+  if(p.role==='witch')L.push(`残り：回復薬${p.heal?1:0}・毒薬${p.poison?1:0}`);
+  if(p.role==='arson')L.push(`油をまいた人：${G.oil.filter(i=>P(i).alive).map(nm).join('、')||'なし'}`);
+  if(p.role==='judge')L.push(p.judgeUsed?'裁判権は使用済み':'裁判権：未使用');
+  if(p.role==='powerful')L.push(p.powerUsed?'権力は使用済み':'権力：未使用');
+  if(p.role==='gawker')L.push(`投票した人の処刑：${p.hits||0} / 3回`);
+  if(p.role==='redhood'&&p.revived)L.push('一度復活しました');
+  return L;
+}
+function buildPriv(p){
+  const shown=p.role==='pseer'?'seer':p.role;
+  const o={s:p.id,role:shown,team:p.cult?'教団（信者）':FN[R[shown].f],knows:knows(p),msgs:p.msgs.slice().reverse(),alive:p.alive,chans:Object.keys(CHAN).filter(c=>chanOf(p).includes(c))};
+  if(G.kind&&G.need.includes(p.id)){
+    o.spec=serSpec(p);o.done=!!G.done[p.id];o.res=G.res[p.id]||null;
+  }
+  return o;
+}
+function serSpec(p){
+  const b=spec(p,G.kind,null),o={k:G.ak,label:b.label||'',info:b.info||'',multi:!!b.multi};
+  if(b.opts){o.opts=b.opts.map(x=>({v:x.v,l:x.l,dis:!!x.dis}));o.by={};b.opts.forEach(x=>{const s=spec(p,G.kind,x.v);o.by[x.v]={c:s.cands||[],n:s.picks||0}})}
+  else{o.c=b.cands||[];o.n=b.picks||0}
+  return o;
+}
+function chanOf(p){
+  if(!p.alive)return['dead'];
+  const c=[];
+  if((isPack(p)&&p.role!=='lone')||p.role==='whisper')c.push('wolf');
+  if(p.role==='twin')c.push('twin');
+  if(FOXES.includes(p.role))c.push('fox');
+  if(p.lover!=null)c.push('love');
+  if(p.cult||p.role==='cult')c.push('cult');
+  return c;
+}
+function buildChan(){const m={};G.ps.forEach(p=>chanOf(p).forEach(c=>{(m[c]=m[c]||{})[p.uid]=true}));return m}
+
+/* --- 行動の定義 --- */
+function spec(p,kind,opt){
+  const N=G.night,al=alive(),others=al.filter(x=>x.id!==p.id).map(x=>x.id),first=N&&N.no===1,nk=G.cfg.noFirstKill&&first;
+  const later='結果は夜明けに届きます。';
+  const dummy=info=>({label:'怪しいと思う人を1人選んでください',info:(info?info+'\n':'')+'（記録されません。能力がないと周りに悟られないための操作です）',cands:others,picks:1,done:()=>'記録しました。夜明けを待ちましょう。'});
+  if(kind==='vote'){
+    if(G.silenced.includes(p.id))return {label:'あなたは口を封じられました',info:'今日は投票できません。',picks:0,done:()=>'今日は投票できません。'};
+    const c=G.cands.filter(id=>id!==p.id),ex=[];
+    if(p.role==='judge'&&!p.judgeUsed&&!G.runoff)ex.push({v:'judge',l:'裁判権を使って投票（今日は2人処刑）'});
+    if(p.role==='powerful'&&!p.powerUsed&&!G.runoff)ex.push({v:'power',l:'権力を使う（今日の処刑を取りやめ）'});
+    return {label:'処刑したい人に投票してください',info:G.runoff?'決選投票です。':'',opts:ex.length?[{v:'n',l:'普通に投票する'},...ex]:null,cands:c,picks:1,
+      done:(s,o)=>{G.votes[p.id]=s[0];if(o==='judge'){p.judgeUsed=true;G.judgeUse=true}if(o==='power'){p.powerUsed=true;G.powerUse=true}return `${nm(s[0])} に投票しました。`}};
+  }
+  if(kind==='hunter')return {label:'ハンターの最後の一撃。道連れにする1人を選んでください',cands:others,picks:1,done:s=>{G.hT=s[0];return null}};
+  const act=()=>{N.acted[p.id]=1};
+  const one=(label,fn,c=others)=>({label,cands:c,picks:1,done:s=>{act();return fn(s[0])}});
+  switch(p.role){
+  case 'seer':case 'sage':case 'pseer':case 'kitsune':return one('占う人を1人選んでください',t=>{N.divs.push([p.id,t]);return `${nm(t)} を占います。${later}`});
+  case 'medium':{const e=G.lastExec;return {label:'霊媒の結果',info:first?'初日の夜は結果がありません。':!e.length?'昨日は処刑がありませんでした。':e.map(i=>`昨日処刑された ${nm(i)} は「${isPack(P(i))?'人狼':'人間'}」でした。`).join('\n'),done:()=>'確認しました。'}}
+  case 'knight':return one('護衛する人を1人選んでください',t=>{N.guard.push(t);log(`騎士${p.name}が${nm(t)}を護衛`);return `今夜は ${nm(t)} を守ります。`});
+  case 'doctor':return Object.assign(one('守る人を1人選んでください',t=>{N.guard.push(t);p.lastProt=t;log(`医者${p.name}が${nm(t)}を守った`);return `今夜は ${nm(t)} を守ります。`},al.map(x=>x.id).filter(i=>i!==p.lastProt)),{info:p.lastProt!=null?`前の夜に守った ${nm(p.lastProt)} は選べません。`:''});
+  case 'witch':return {label:'薬を使いますか？',info:nk?'初日の夜は毒薬を使えません。':'',opts:[{v:'heal',l:'回復薬（一晩守る）',dis:!p.heal},{v:'poison',l:'毒薬（1人を殺す）',dis:!p.poison||nk},{v:'none',l:'使わない'}],
+    cands:opt==='heal'?al.map(x=>x.id):others,picks:opt==='heal'||opt==='poison'?1:0,
+    done:(s,o)=>{if(o==='none')return '今夜は薬を使いませんでした。';act();if(o==='heal'){p.heal=false;N.guard.push(s[0]);log(`魔女${p.name}が回復薬を${nm(s[0])}に`);return `${nm(s[0])} に回復薬を使いました。`}p.poison=false;N.poison.push(s[0]);log(`魔女${p.name}が毒薬を${nm(s[0])}に`);return `${nm(s[0])} に毒薬を盛りました。`}};
+  case 'cupid':return first?{label:'恋人にする2人を選んでください（自分も可）',cands:al.map(x=>x.id),picks:2,done:s=>{act();N.cupid=s;log(`キューピッドが${nm(s[0])}と${nm(s[1])}を恋人に`);return `${nm(s[0])} と ${nm(s[1])} を恋人にしました。`}}:dummy();
+  case 'gambler':return first?{label:'勝つ陣営を予想してください',opts:['村人陣営','人狼陣営','第三陣営'].map(v=>({v,l:v})),done:(s,o)=>{p.bet=o;log(`賭博師${p.name}は${o}に賭けた`);return `${o}に賭けました。`}}:dummy();
+  case 'mimic':return first?one('ものまねする人を1人選んでください',t=>{p.mimicT=t;log(`ものまね師${p.name}が${nm(t)}を選んだ`);return `${nm(t)} が死んだら、その役職を引き継ぎます。`}):dummy();
+  case 'detective':return {label:'比べる2人を選んでください',cands:others,picks:2,done:s=>{act();N.det.push([p.id,s[0],s[1]]);return `${nm(s[0])} と ${nm(s[1])} を調べます。${later}`}};
+  case 'watcher':return one('見張る人を1人選んでください',t=>{N.watch.push([p.id,t]);return `${nm(t)} を見張ります。${later}`});
+  case 'killer':return nk?dummy('初日の夜は殺せません。'):one('殺す人を1人選んでください',t=>{N.kills.push(t);log(`殺人鬼${p.name}が${nm(t)}を狙った`);return `${nm(t)} を狙います。`});
+  case 'arson':{const oiled=G.oil.filter(i=>P(i).alive);return {label:'今夜の行動',opts:[{v:'douse',l:'油をまく'},{v:'ignite',l:`火をつける（${oiled.length}人）`,dis:nk||!oiled.length}],
+    cands:opt==='douse'?others.filter(i=>!G.oil.includes(i)):[],picks:opt==='douse'?1:0,
+    done:(s,o)=>{act();if(o==='ignite'){N.ignite=true;log(`放火魔${p.name}が火をつけた`);return '火をつけました。'}G.oil.push(s[0]);log(`放火魔${p.name}が${nm(s[0])}に油`);return `${nm(s[0])} に油をまきました。`}}}
+  case 'cult':return one('信者に勧誘する人を1人選んでください',t=>{const ok=canConvert(P(t));if(ok)N.convert.push(t);log(`教祖${p.name}が${nm(t)}を勧誘（${ok?'成功':'失敗'}）`);return ok?`${nm(t)} の勧誘に成功しました。`:`${nm(t)} は勧誘できませんでした。`},others.filter(i=>!P(i).cult));
+  case 'lawyer':return one('弁護する人を1人選んでください',t=>{N.defend.push(t);log(`弁護士${p.name}が${nm(t)}を弁護`);return `明日、${nm(t)} が処刑に決まっても取り消されます。`});
+  case 'silencer':return one('口を封じる人を1人選んでください',t=>{N.silence.push(t);log(`口封じ${p.name}が${nm(t)}を口封じ`);return `明日、${nm(t)} は投票できません。`});
+  case 'agitator':return one('票を上乗せする人を1人選んでください',t=>{N.agit.push(t);log(`扇動者${p.name}が${nm(t)}を扇動`);return `明日の投票で ${nm(t)} に1票上乗せされます。`});
+  case 'illusion':return one('幻をかける人を1人選んでください',t=>{N.illu.push(t);log(`幻術師${p.name}が${nm(t)}に幻`);return `今夜 ${nm(t)} を占った結果は逆になります。`});
+  case 'scapegoat':return one('身代わりになる相手を1人選んでください',t=>{N.shield[t]=p.id;return `明日 ${nm(t)} が処刑されたら、あなたが身代わりになります。`});
+  }
+  if(isPack(p)){
+    const tg=al.filter(x=>!isPack(x)).map(x=>x.id);
+    const so=Object.entries(N.wv).filter(([b])=>+b!==p.id).map(([b,t])=>`${nm(+b)} → ${t.map(nm).join('、')}`).join('\n');
+    if(nk)return dummy('初日の夜は襲撃できません。');
+    const k=Math.min(N.attacks,tg.length);
+    return {multi:true,label:`襲撃する人を${k}人選んでください`,info:(N.attacks>1?'子狼の仇討ち！今夜は2人襲撃できます。\n':'')+(so?`仲間の選択：\n${so}\n`:'')+'人狼全員の多数決で決まります（同数はランダム）。決定後も変更できます。',cands:tg,picks:k,
+      done:s=>{act();N.wv[p.id]=s;return `襲撃先：${s.map(nm).join('、')}（変更できます）`}};
+  }
+  const info={apprentice:'占い師が全員死ぬと、次の夜から占い師になります。',dreamer:'夢のお告げは夜明けに届きます。',eavesdrop:'人狼の狙いは夜明けに届きます。',coroner:'死因は夜明けに届きます。'}[p.role];
+  return dummy(info);
+}
+const teamOf=t=>t.cult?'cult':t.team;
+const canConvert=t=>!isPack(t)&&!['fox','kitsune','killer','arson','cult'].includes(t.role)&&!t.cult;
+
+/* --- 進行 --- */
+function hostStart(players){
+  const roles=[];IDS.forEach(id=>{for(let i=0;i<(U.counts[id]||0);i++)roles.push(id)});
+  const sr=shuffle(roles);
+  G={ps:players.map((pl,id)=>({id,uid:pl.uid,name:pl.name,role:sr[id],orig:sr[id],team:R[sr[id]].team,alive:true,lover:null,cult:false,msgs:[],heal:true,poison:true})),
+    gid:Date.now(),hist:[],cfg:Object.assign({},U.cfg),comp:Object.assign({},U.counts),d:0,phase:'ann',log:[],oil:[],pendingH:[],rage:false,lastExec:[],hadSeer:roles.includes('seer'),
+    akn:0,ak:null,kind:null,need:[],done:{},sig:{},res:{},silenced:[],defended:[],agit:[],shield:{},votes:{},cands:[],stamp:'配役'};
+  G.ps.forEach(p=>{if(p.role==='bounty')p.bt=pick(G.ps.filter(x=>x.id!==p.id)).id;if(p.role==='heir')p.ht=pick(G.ps.filter(x=>x.id!==p.id)).id});
+  announce('役職が配られました',[{t:'画面上の「あなたの役職」を、周りに見られないように確認してください。'},{t:'全員が確認できたら、ホストが夜をはじめます。'}],'night');
+}
+function announce(title,lines,next){G.phase='ann';G.kind=null;G.ann={title,lines,next};publish()}
+function startAction(kind,need){
+  G.akn++;G.ak='a'+G.akn;G.kind=kind;G.need=need;G.done={};G.sig={};G.res={};G.phase=kind;
+  if(kind==='vote')need.forEach(s=>{if(G.silenced.includes(s)){G.done[s]=true;G.res[s]='今日は投票できません。'}});
+  if(need.every(s=>G.done[s]))return finishPhase();
+  publish();
+}
+function onActs(all){
+  if(!G||G.over||!G.kind||!all)return;let ch=false;
+  for(const uid in all){
+    const a=PJ(all[uid]&&all[uid].j);if(!a||a.k!==G.ak)continue;
+    const p=G.ps.find(x=>x.uid===uid);if(!p||!G.need.includes(p.id))continue;
+    const sig=J([a.sel,a.opt]);if(G.sig[p.id]===sig)continue;
+    const sp=spec(p,G.kind,a.opt);
+    if(G.done[p.id]&&!sp.multi)continue;
+    if(sp.opts&&!sp.opts.some(o=>o.v===a.opt&&!o.dis))continue;
+    const sel=[...new Set((a.sel||[]).map(Number))].filter(s=>(sp.cands||[]).includes(s));
+    if(sel.length!==(sp.picks||0))continue;
+    G.sig[p.id]=sig;const r=sp.done(sel,a.opt);G.res[p.id]=r||'記録しました。';G.done[p.id]=true;ch=true;
+  }
+  if(!ch)return;
+  if(G.need.every(s=>G.done[s]))return finishPhase();
+  publish();
+}
+function finishPhase(){const k=G.kind;G.kind=null;({night:resolveNight,vote:tally,hunter:hunterDone})[k]()}
+function beginNight(){
+  G.phase='night';G.stamp=`${G.d+1}日目の夜`;
+  G.night={no:G.d+1,wv:{},guard:[],poison:[],kills:[],divs:[],det:[],convert:[],watch:[],acted:{},cupid:null,ignite:false,attacks:G.rage?2:1,defend:[],silence:[],agit:[],illu:[],shield:{}};G.rage=false;
+  startAction('night',alive().map(p=>p.id));
+}
+function kill(p,cause){
+  if(!p.alive)return;p.alive=false;p.cause=cause;G.dead.push(p.id);const nt=G.phase==='night';p.dd=nt?G.d+1:G.d;p.dk=cause==='処刑'||cause==='身代わり'?'処刑':nt?'夜に死亡':'死亡';log(`${p.name}（${R[p.role].n}）が死亡：${cause}`);
+  if(cause==='襲撃'&&p.role==='redhood')p.eaten=true;
+  if(p.role==='cub')G.rage=true;
+  if(p.role==='hunter')G.pendingH.push(p.id);
+  G.ps.filter(m=>m.role==='mimic'&&m.alive&&m.mimicT===p.id).forEach(m=>{m.role=p.role;m.team=R[p.role].team;tell(m,`ものまねした ${p.name} が死にました。あなたは「${R[p.role].n}」になりました。`);log(`${m.name}が${R[p.role].n}を引き継いだ`)});
+  if(p.role==='nekomata'){const pool=cause==='襲撃'?alive().filter(isPack):cause==='処刑'?alive():[];if(pool.length)kill(pick(pool),'猫又の道連れ')}
+  if(p.role==='blackcat'&&cause==='処刑'){const pool=alive().filter(x=>x.team==='village'&&!x.cult);if(pool.length)kill(pick(pool),'黒猫の道連れ')}
+  if(p.lover!=null)kill(P(p.lover),'恋人の後追い');
+}
+function settle(){
+  if(!alive().some(x=>FOXES.includes(x.role)))alive().filter(x=>x.role==='immoral').forEach(x=>kill(x,'妖狐の後追い'));
+  if(G.hadSeer&&!alive().some(x=>x.role==='seer'))alive().filter(x=>x.role==='apprentice').forEach(x=>{x.role='seer';tell(x,'占い師が全員死んだため、あなたは今夜から占い師です。');log(`${x.name}が占い師を継いだ`)});
+}
+function resolveNight(){
+  const N=G.night;G.dead=[];const prot=new Set(N.guard);G.stamp=`${N.no}日目の朝`;
+  if(N.cupid){const[a,b]=N.cupid.map(P);if(a.id!==b.id){a.lover=b.id;b.lover=a.id;[a,b].forEach((x,i)=>tell(x,`キューピッドの矢が刺さりました。あなたは ${(i?a:b).name} と恋人です。2人で生き残れば勝利。相手が死ぬと後を追います。恋人チャットが使えます。`))}}
+  const al0=alive();
+  alive().filter(x=>x.role==='dreamer').forEach(x=>{const o=al0.filter(y=>y.id!==x.id);if(o.length){const t=pick(o);tell(x,`夢のお告げ：${t.name} は「${R[t.role].n}」`)}});
+  let tg=[];
+  if(!(G.cfg.noFirstKill&&N.no===1)){
+    const tl={};Object.values(N.wv).flat().forEach(t=>tl[t]=(tl[t]||0)+1);
+    tg=shuffle(Object.keys(tl).map(Number)).sort((a,b)=>tl[b]-tl[a]).slice(0,N.attacks);
+  }
+  alive().filter(x=>x.role==='eavesdrop').forEach(x=>tell(x,tg.length?`人狼が狙ったのは：${tg.map(nm).join('、')}`:'昨夜、人狼は誰も狙いませんでした。'));
+  tg.forEach(id=>{const t=P(id);if(!t.alive)return;
+    if(prot.has(id)){log(`人狼の襲撃（${t.name}）は護衛で防がれた`);return}
+    alive().filter(x=>x.role==='wisewolf').forEach(w=>tell(w,`襲撃した ${t.name} の役職は「${R[t.role].n}」でした。`));
+    if(t.role==='fox'||t.role==='killer'){log(`${t.name}は人狼の襲撃を受けたが死ななかった`);return}
+    if(t.role==='elder'&&!t.elderHit){t.elderHit=true;log(`長老${t.name}が襲撃を耐えた`);return}
+    if(t.role==='cursed'){t.role='wolf';t.team='wolf';tell(t,'人狼に噛まれ、あなたは人狼になりました。人狼チャットに参加できます。');alive().filter(x=>isPack(x)&&x.id!==t.id).forEach(w=>tell(w,`${t.name} が新たな人狼の仲間になりました。`));log(`${t.name}が人狼になった`);return}
+    kill(t,'襲撃')});
+  if(!(G.cfg.noFirstKill&&N.no===1)){
+    N.kills.forEach(id=>{const t=P(id);if(prot.has(id))log(`殺人鬼の凶行（${t.name}）は防がれた`);else kill(t,'殺人鬼')});
+    N.poison.forEach(id=>kill(P(id),'毒'));
+    if(N.ignite){G.oil.forEach(id=>kill(P(id),'放火'));G.oil=[]}
+  }
+  N.divs.forEach(([by,id])=>{const s=P(by),t=P(id),rev=N.illu.includes(id);let r;
+    if(s.role==='pseer')r=Math.random()<.5?'人狼':'人間';
+    else if(s.role==='sage')r=rev?R[pick(IDS.filter(x=>x!==t.role))].n:R[t.role].n;
+    else{r=appear(t);if(rev)r=r==='人狼'?'人間':'人狼'}
+    tell(s,`占い結果：${t.name} は「${r}」`);log(`${R[s.role].n}${s.name}が${t.name}を占った（${r}）`);
+    if(s.role!=='pseer'&&s.role!=='kitsune'){if(FOXES.includes(t.role))kill(t,'呪殺');if(t.role==='cursewolf')kill(s,'呪い返し')}});
+  N.det.forEach(([by,a,b])=>{const same=teamOf(P(a))===teamOf(P(b));tell(P(by),`調査結果：${nm(a)} と ${nm(b)} は「${same?'同じ陣営':'違う陣営'}」`);log(`探偵：${nm(a)}と${nm(b)}は${same?'同じ':'違う'}陣営`)});
+  N.convert.forEach(id=>{const t=P(id);if(t.alive&&canConvert(t)){t.cult=true;tell(t,'あなたは教祖に勧誘され、信者になりました。勝利条件は「生存者全員が信者になること」に変わり、教団チャットが使えます。')}});
+  N.watch.forEach(([w,t])=>tell(P(w),`見張った ${nm(t)} は${N.acted[t]?'能力を使って動いていました':'動きませんでした'}。`));
+  settle();
+  alive().filter(x=>x.role==='coroner').forEach(x=>tell(x,G.dead.length?`検死結果：${G.dead.map(i=>`${nm(i)}＝${P(i).cause}`).join('、')}`:'昨夜の死者はいません。'));
+  G.defended=N.defend;G.silenced=N.silence;G.agit=N.agit;G.shield=N.shield;
+  G.d++;G.phase='day';hist(G.dead.length?G.dead.map(nm).join('、')+' が死亡':'死者なし','朝');
+  const lines=G.dead.length?[{t:'昨夜、無残な姿で発見されたのは…'},...deathLines(G.dead)]:[{t:'昨夜は誰も死にませんでした。平和な朝です。'}];
+  const bk=G.ps.filter(x=>x.role==='baker');
+  if(bk.length)lines.push({t:bk.some(x=>x.alive)?'パン屋がおいしいパンを焼きました。':'今日はパンが焼けませんでした…'});
+  if(G.silenced.length)lines.push({t:`${G.silenced.map(nm).join('、')} は口を封じられ、今日は投票できません。`});
+  G.cont='day';announce(`${G.d}日目の朝`,lines,'hunters');
+}
+const hist=(x,k)=>{(G.hist=G.hist||[]).push({d:G.d,k,x})};
+const deathLines=ids=>ids.map(id=>({big:nm(id),sub:G.cfg.reveal?R[P(id).role].n:''}));
+function runHunters(){
+  if(G.pendingH.length){const id=G.pendingH.shift();G.stamp=`${G.d}日目`;return startAction('hunter',[id])}
+  const w=checkWin();if(w)return endGame(w);
+  if(G.cont==='day'){G.phase='day';G.stamp=`${G.d}日目の昼`;G.timer={end:Date.now()+G.cfg.talk*1000,paused:false,left:G.cfg.talk};publish()}else beginNight();
+}
+function hunterDone(){G.dead=[];if(G.hT!=null){kill(P(G.hT),'ハンターの道連れ');settle()}G.hT=null;if(G.dead.length)hist(G.dead.map(nm).join('、')+' が死亡','道連れ');
+  announce('ハンターの一撃',G.dead.length?[{t:'ハンターの銃弾に倒れたのは…'},...deathLines(G.dead)]:[{t:'ハンターは誰も撃ちませんでした。'}],'hunters')}
+function startVote(){G.cands=alive().map(p=>p.id);G.votes={};G.runoff=false;G.judgeUse=false;G.powerUse=false;G.timer=null;G.stamp=`${G.d}日目の投票`;startAction('vote',alive().map(p=>p.id))}
+function tally(){
+  const c={};Object.entries(G.votes).forEach(([v,t])=>{c[t]=(c[t]||0)+(P(+v).role==='mayor'?2:1);if(G.d<=3)P(t).gotVote=true});
+  G.agit.forEach(t=>{if(G.cands.includes(t)&&P(t).alive)c[t]=(c[t]||0)+1});
+  const lines=[];
+  if(G.cfg.showVotes&&Object.keys(G.votes).length)lines.push({card:Object.entries(G.votes).map(([v,t])=>`${nm(+v)} → ${nm(t)}`)});
+  const ids=Object.keys(c).map(Number);
+  if(!ids.length){lines.push({t:'投票がありませんでした。'});return execute([],lines)}
+  if(G.cfg.showVotes)hist(Object.entries(G.votes).map(([v,t])=>`${nm(+v)}→${nm(t)}`).join('、'),G.runoff?'決選投票':'投票');
+  lines.push({t:ids.sort((a,b)=>c[b]-c[a]).map(i=>`${nm(i)}：${c[i]}票`).join('　')});
+  if(G.powerUse){lines.push({t:'権力者の命令により、今日の処刑は取りやめになりました。'});log('権力者が処刑を取りやめた');return execute([],lines)}
+  if(G.judgeUse){const top=shuffle(ids).sort((a,b)=>c[b]-c[a]).slice(0,2);lines.push({t:'裁判官が裁判権を行使！今日は2人が処刑されます。'});log('裁判官が裁判権を行使');return execute(top,lines)}
+  const mx=Math.max(...ids.map(i=>c[i])),tops=ids.filter(i=>c[i]===mx);
+  if(tops.length>1&&!G.runoff){
+    G.runoff=true;G.cands=tops;G.votes={};
+    lines.push({t:`同票：${tops.map(nm).join('、')}\nこの中から決選投票をします。`});
+    G.phase='ann';G.ann={title:'投票結果',lines,next:'runoff'};return publish();
+  }
+  let t=tops[0];if(tops.length>1){t=pick(tops);lines.push({t:'決選投票も同票のため、ランダムで決定しました。'})}
+  execute([t],lines);
+}
+function execute(ids,lines){
+  G.dead=[];const executed=[];G.lastExec=[];
+  if(!ids.length&&!lines.some(l=>l.t&&l.t.includes('取りやめ')))lines.push({t:'今日は誰も処刑されませんでした。'});
+  ids.forEach(id=>{const r=execOne(id,lines);if(r!=null)executed.push(r)});
+  Object.entries(G.votes).forEach(([v,t])=>{const pv=P(+v);if(pv.role==='gawker'&&executed.includes(t))pv.hits=(pv.hits||0)+1});
+  if(G.d>=3&&!G.swEval){G.swEval=true;alive().filter(x=>x.role==='swindler'&&!x.gotVote).forEach(x=>{x.swOk=true;tell(x,'3日目の投票を1票も入らずに乗り切りました。勝利条件を達成！')})}
+  settle();
+  const more=G.dead.filter(i=>!executed.includes(i));if(more.length)lines.push({t:'さらに…'},...deathLines(more));
+  hist(executed.length?executed.map(nm).join('、')+(G.dead.length>executed.length?`（ほか ${G.dead.filter(i=>!executed.includes(i)).map(nm).join('、')} も死亡）`:''):'処刑なし','処刑');
+  G.runoff=false;G.defended=[];G.silenced=[];G.agit=[];G.shield={};
+  G.cont='night';announce('処刑',lines,'hunters');
+}
+function execOne(id,lines){
+  const p=P(id);if(!p.alive)return null;
+  if(G.defended.includes(id)){lines.push({big:p.name},{t:'…の処刑は、弁護士の弁護によって取り消されました。'});log(`${p.name}の処刑を弁護士が取り消した`);return null}
+  if(p.role==='prince'&&!p.princeUsed){p.princeUsed=true;lines.push({big:p.name},{t:'…は王子でした！王子の権限で処刑を免れました。'});log(`王子${p.name}が処刑を免れた`);return null}
+  const goat=alive().find(x=>x.role==='scapegoat'&&!x.sgDone&&G.shield[id]===x.id);
+  if(goat){goat.sgDone=true;G.lastExec.push(goat.id);kill(goat,'身代わり');lines.push({t:`${p.name} の処刑の瞬間、身代わりが飛び出しました！`},...deathLines([goat.id]));return goat.id}
+  G.lastExec.push(id);if(p.role==='jester')G.jester=id;
+  G.ps.forEach(b=>{if(b.role==='bounty'&&b.bt===id)b.bdone=true});
+  kill(p,'処刑');lines.push({t:'処刑されたのは…'},...deathLines([id]));
+  if(isPack(p))G.ps.filter(r=>r.role==='redhood'&&!r.alive&&r.eaten&&!r.revived).forEach(r=>{r.alive=true;r.revived=true;r.dd=null;r.dk=null;G.dead=G.dead.filter(i=>i!==r.id);lines.push({t:`狼のお腹から赤ずきんが助け出された！ ${r.name} が復活しました。`});log(`赤ずきん${r.name}が復活`)});
+  return id;
+}
+const CAT={village:'村人陣営',wolf:'人狼陣営'};
+function checkWin(){
+  const al=alive();let key=null,sid=null;
+  if(G.jester!=null){key='jester';sid=G.jester}
+  else if(!al.length)key='draw';
+  else if(G.ps.some(p=>p.role==='cult')&&al.every(p=>p.cult||p.role==='cult'))key='cult';
+  else{
+    const solos=al.filter(p=>p.role==='killer'||p.role==='arson'),wv=al.filter(isPack);
+    if(solos.length){if(al.length>2)return null;if(solos.length>1)key='draw';else{key=solos[0].role;sid=solos[0].id}}
+    else if(!wv.length)key='village';
+    else if(wv.length>=al.length-wv.length)key='wolf';
+    if(!key)return null;
+    if(key!=='draw'){const lv=G.ps.filter(p=>p.lover!=null);if(lv.length&&lv.every(p=>p.alive))key='lovers';else if(al.some(p=>FOXES.includes(p.role)))key='fox'}
+  }
+  return result(key,sid);
+}
+function result(key,sid){
+  const W=new Set(),ps=G.ps,add=f=>ps.filter(f).forEach(p=>W.add(p.id));
+  if(key==='village')add(p=>p.team==='village'&&!p.cult);
+  if(key==='wolf'){add(p=>p.team==='wolf'&&!p.cult);const wv=alive().filter(isPack);if(wv.length===1&&wv[0].role==='lone')W.add(wv[0].id)}
+  if(key==='fox')add(p=>p.team==='fox');
+  if(key==='lovers')add(p=>p.lover!=null||p.role==='cupid');
+  if(key==='cult')add(p=>p.cult||p.role==='cult');
+  if(sid!=null)W.add(sid);
+  const cat=CAT[key]||'第三陣営',extra=[];
+  if(key!=='draw')ps.forEach(p=>{
+    const ok=(c,n)=>{if(c){W.add(p.id);extra.push(n)}};
+    if(p.role==='bat')ok(p.alive,'コウモリ');
+    if(p.role==='gambler')ok(p.bet===cat,'賭博師');
+    if(p.role==='bounty')ok(p.bdone,'賞金稼ぎ');
+    if(p.role==='amanojaku')ok(p.alive&&key!=='village','天邪鬼');
+    if(p.role==='scapegoat')ok(p.sgDone,'身代わり');
+    if(p.role==='heir')ok(!P(p.ht).alive,'遺産相続人');
+    if(p.role==='swindler')ok(p.swOk,'詐欺師');
+    if(p.role==='gawker')ok((p.hits||0)>=3,'野次馬');
+  });
+  const T={village:['村人陣営の勝利','c-v'],wolf:['人狼陣営の勝利','c-w'],fox:['妖狐の勝利','c-t'],lovers:['恋人たちの勝利','c-t'],cult:['教団の勝利','c-t'],killer:['殺人鬼の勝利','c-t'],arson:['放火魔の勝利','c-t'],jester:['てるてるの勝利','c-t'],draw:['引き分け','']}[key];
+  return {title:T[0],cls:T[1],winners:[...W],note:(key==='jester'?'処刑されたのは、てるてるでした。':'')+(extra.length?`追加勝利：${[...new Set(extra)].join('、')}`:'')};
+}
+function endGame(w){G.over=w;G.phase='over';G.kind=null;G.log.push(`決着：${w.title}`);publish()}
+function hostAnnNext(){
+  const n=G.ann.next;
+  if(n==='night')beginNight();
+  else if(n==='hunters')runHunters();
+  else if(n==='runoff'){G.stamp=`${G.d}日目の決選投票`;startAction('vote',alive().map(p=>p.id))}
+}
+
+/* ===================== 配役チェック・おまかせ ===================== */
+function validate(n){
+  const c=U.counts,tot=IDS.reduce((a,id)=>a+(c[id]||0),0);
+  if(n<4)return '4人以上で遊べます';
+  if(tot!==n)return tot<n?`あと${n-tot}人分の役職を選んでください`:`役職が${tot-n}人分多いです`;
+  const w=IDS.filter(id=>R[id].pack).reduce((a,id)=>a+(c[id]||0),0);
+  if(!w)return '人狼（人狼・大狼・子狼など）が最低1人必要です';
+  if(w*2>=n)return '人狼が多すぎます（人数の半分未満にしてください）';
+  if(c.immoral&&!c.fox&&!c.kitsune)return '背徳者には妖狐か子狐が必要です';
+  if(c.twin===1)return '双子は2人セットで入れてください';
+  return '';
+}
+function generate(n,lvl){
+  const c={},tot=()=>Object.values(c).reduce((a,b)=>a+b,0),room=()=>n-tot(),add=(id,k=1)=>{if(room()>=k)c[id]=(c[id]||0)+k};
+  const wolves=Math.max(1,Math.round(n/4.5));
+  const wp={easy:['wolf'],normal:['wolf','wolf','bigwolf','cub'],chaos:['bigwolf','cub','cursewolf','wisewolf','wolf']}[lvl];
+  add('wolf');for(let i=1;i<wolves;i++)add(pick(wp));
+  if(n>=6)add(lvl==='chaos'?pick(['madman','fanatic','whisper','agitator','illusion','powerful','blackcat']):pick(['madman','whisper']));
+  add('seer');
+  const nt=lvl==='easy'?0:lvl==='normal'?(n>=9?1:0):Math.max(1,Math.floor(n/5));
+  const tp=shuffle(['fox','cupid','jester','killer','arson','cult','lone','bat','gambler','bounty','amanojaku','kitsune','scapegoat','mimic','heir','swindler','gawker'].filter(t=>t!=='lone'||n>=8));
+  let solo=0;
+  for(let i=0;i<nt&&tp.length;i++){const t=tp.shift();if((t==='killer'||t==='arson'||t==='cult')&&solo++)continue;add(t);if((t==='fox'||t==='kitsune')&&Math.random()<.5&&n>=10)add('immoral')}
+  let vp=lvl==='easy'?['knight','medium']:lvl==='normal'?shuffle(['medium','hunter','nekomata','witch','baker','elder','doctor','redhood','twin','lawyer','dreamer']):shuffle(IDS.filter(id=>R[id].f==='v'&&!['villager','seer'].includes(id)));
+  if(lvl==='normal')vp.unshift('knight');
+  const target=lvl==='easy'?(n>=7?2:n>=5?1:0):lvl==='normal'?Math.floor(n/3):n;
+  let k=0;for(const v of vp){if(k>=target||!room())break;if(v==='twin'){if(room()>=2){add('twin',2);k+=2}}else{add(v);k++}}
+  if(room()>0)c.villager=(c.villager||0)+room();
+  return c;
+}
+
+/* ===================== 画面 ===================== */
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.max(0,s)%60).padStart(2,'0')}`;
+const chipsOf=r=>`<div class="chips">${IDS.filter(id=>r&&r[id]).map(id=>`<span class="chip ${R[id].f}">${R[id].n}${r[id]>1?'×'+r[id]:''}</span>`).join('')}</div>`;
+const tog=(k,t,d)=>`<div class="tog"><div><b>${t}</b>${d?`<div class="mute">${d}</div>`:''}</div><button class="sw${U.cfg[k]?' on':''}" data-a="cfg" data-v="${k}" aria-label="${t}" aria-pressed="${!!U.cfg[k]}"></button></div>`;
+const plist=()=>Object.entries(S.players||{}).map(([u,v])=>({uid:u,name:v.name,t:v.t||0})).sort((a,b)=>a.t-b.t);
+const pname=s=>{const p=S.st&&S.st.players&&S.st.players[s];return p?p.name:'?'};
+const configured=()=>MOCK||!FIREBASE_CONFIG.apiKey.startsWith('ここ');
+
+function render(){
+  const pub=S.pub,ss=S.st;
+  document.body.className=ss&&(['day','vote'].includes(ss.phase)||(ss.phase==='ann'&&ss.d>0&&ss.ann&&!/夜/.test(ss.ann.title)))?'day':'';
+  let h='';
+  if(U.dex)h=dexHTML();
+  else if(!S.code)h=homeHTML();
+  else if(!pub)h='<p class="mute">部屋に接続中…</p>';
+  else{
+    const st=PJ(pub.j)||{};
+    if(st.phase==='lobby')h=lobbyHTML(st);else h=gameHTML(st);
+  }
+  avStyles();
+  $('#app').innerHTML=h;
+  revealCheck();
+  renderOverlay();
+}
+function homeHTML(){
+  return `<div class="hero"><svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="mg"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#f0c56a"/></radialGradient></defs>
+  <circle cx="300" cy="56" r="34" fill="url(#mg)"/><circle cx="316" cy="47" r="30" fill="#15131f"/>
+  ${[[40,30],[90,60],[150,22],[210,48],[360,110],[250,90]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#f2ebda" opacity=".8"/>`).join('')}
+  <path d="M0 160V128l30-22 30 22v-6l26-20 26 20v-14h14v14l22 16 30-26 30 26v-10l24-18 24 18v18l28-22 28 22v-12l20-16 20 16 22-18 26 22V160z" fill="#0c0b13"/>
+  ${[[44,136],[150,140],[240,142],[330,144]].map(([x,y])=>`<rect x="${x}" y="${y}" width="7" height="9" fill="#f0a83a"/>`).join('')}</svg>
+  <h1>オンライン人狼</h1><p class="mute">部屋コードで集まって、それぞれのスマホで遊ぶ人狼。役職${IDS.length}種・秘密チャット付き。</p></div>
+  ${configured()?'':'<div class="card err">Firebaseの設定がまだです。READMEの手順で index.html に設定を貼り付けてください。</div>'}
+  <div class="row" style="gap:14px;margin-bottom:10px"><label class="avpick" aria-label="顔写真を選ぶ"><input type="file" accept="image/*" data-f="img" hidden>${U.img?`<img src="${esc(U.img)}" alt="">`:'<span>＋<br>写真</span>'}</label><div class="mute">顔写真（任意）<br>タップしてスマホの写真を選ぶか、撮影できます。みんなの画面にアイコンとして出ます。</div></div>
+  <label class="mute" for="nm">あなたの名前</label><input id="nm" class="inp" data-f="name" value="${esc(U.name)}" maxlength="10" placeholder="例：たろう">
+  <button class="btn big" data-a="create" ${configured()?'':'disabled'}>部屋を作る（ホスト）</button>
+  <div class="row"><input class="inp" data-f="code" id="cd" inputmode="numeric" maxlength="4" placeholder="部屋コード4桁" style="flex:1"><button class="btn" data-a="join" style="flex:0 0 40%" ${configured()?'':'disabled'}>参加</button></div>
+  ${U.err?`<p class="err">${esc(U.err)}</p>`:''}
+  <button class="btn ghost" data-a="dexOpen">役職カード一覧（${IDS.length}種）</button>
+  <div class="card"><b>遊び方</b><p>1. 1人が「部屋を作る」。出てきた4桁のコードをみんなに伝える。</p><p>2. 全員がコードを入れて参加。ホストが配役を決めて開始。</p><p>3. 夜は全員が同時に自分のスマホで行動。朝が来たら対面で議論して、スマホで投票。</p><p class="mute">ホストのスマホが審判役です。ホストが画面を閉じるとゲームが止まるので、開いたままにしてください。</p></div>`;
+}
+function lobbyHTML(st){
+  const ps=plist(),n=ps.length,host=amHost();
+  let h=`<div class="top"><span class="tag">待合室</span><button class="mini" data-a="leave">退室</button></div>
+  <p class="mute" style="text-align:center">部屋コード</p><div class="code">${esc(S.code)}</div>
+  <div class="card"><b>参加者 ${n}人</b><label class="mini avbtn"><input type="file" accept="image/*" data-f="img" hidden>自分の顔写真を変更</label><div class="plist" style="margin-top:8px">${ps.map(p=>`<span class="${p.uid===S.uid?'me':''}">${av(p.uid,p.name)}${esc(p.name)}${host&&p.uid!==S.uid?` <button class="mini" style="min-height:28px;padding:0 8px" data-a="kick" data-v="${esc(p.uid)}" aria-label="${esc(p.name)}を外す">×</button>`:''}</span>`).join('')}</div></div>`;
+  if(!host){
+    return h+`<div class="card"><b>配役（ホストが選択中）</b>${st.counts&&Object.keys(st.counts).length?chipsOf(st.counts):'<p class="mute">まだ決まっていません</p>'}</div><div class="lantern"></div><p class="mute" style="text-align:center">ホストが開始するのを待っています</p>`;
+  }
+  return h+rolesHTML(n);
+}
+function rolesHTML(n){
+  const c=U.counts,tot=IDS.reduce((a,id)=>a+(c[id]||0),0),fc={v:0,w:0,t:0};IDS.forEach(id=>fc[R[id].f]+=c[id]||0);
+  const err=validate(n);let body='';
+  if(U.tab==='preset'){
+    const list=PRESETS.slice().sort((a,b)=>(a.n===n?0:1)-(b.n===n?0:1)||Math.abs(a.n-n)-Math.abs(b.n-n));
+    body=`<p class="mute">${n}人に合う部屋が上に出ます。人数が多い場合は村人で埋めます。</p>`+list.map(p=>`<button class="card preset${p.n===n?' fit':''}" data-a="preset" data-v="${PRESETS.indexOf(p)}"><div class="row" style="justify-content:space-between"><span class="nm">${p.name}</span><span class="mute">${p.n}人${p.n===n?'・ぴったり':p.n>n?'・人数不足':''}</span></div><div class="mute">${p.desc}</div>${chipsOf(p.r)}</button>`).join('');
+  }else if(U.tab==='custom'){
+    body=['v','w','t'].map(f=>`<div class="card"><b class="c-${f}">${FN[f]}</b>${IDS.filter(id=>R[id].f===f).map(id=>`<div class="rl">${gl(id)}<div class="tx"><b>${R[id].n}</b><span>${R[id].d}</span></div><div class="ctr"><button data-a="cnt" data-v="${id}:-1" aria-label="${R[id].n}を減らす">−</button><b>${c[id]||0}</b><button data-a="cnt" data-v="${id}:1" aria-label="${R[id].n}を増やす">＋</button></div></div>`).join('')}</div>`).join('')+`<button class="btn ghost" data-a="clear">すべて0にする</button>`;
+  }else{
+    body=`<div class="card"><b>おまかせ配役</b><p class="mute">${n}人用にランダムで作ります。何度でも振り直せます。</p><div class="tabs">${[['easy','やさしい'],['normal','ふつう'],['chaos','カオス']].map(([k,l])=>`<button class="${U.level===k?'on':''}" data-a="lvl" data-v="${k}">${l}</button>`).join('')}</div><button class="btn" data-a="gen">配役を作る</button></div>`+(tot?`<div class="card"><b>現在の配役</b>${chipsOf(c)}</div>`:'');
+  }
+  return `<div class="sum"><div class="row" style="justify-content:space-between"><b>${tot} / ${n}人</b><span class="mute"><span class="c-v">村${fc.v}</span>・<span class="c-w">狼${fc.w}</span>・<span class="c-t">第三${fc.t}</span></span></div>
+  <div class="bar">${['v','w','t'].map(f=>`<i class="f-${f}" style="width:${tot?fc[f]/Math.max(tot,n)*100:0}%"></i>`).join('')}</div>${err?`<p class="err">${err}</p>`:'<p class="mute">準備OK</p>'}</div>
+  <div class="tabs">${[['preset','おすすめ部屋'],['custom','自分で選ぶ'],['random','おまかせ']].map(([k,l])=>`<button class="${U.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</div>${body}
+  <div class="card"><b>ルール設定</b>${tog('noFirstKill','初日の夜は襲撃なし','人狼・殺人鬼・毒・放火は2日目の夜から')}${tog('showVotes','誰が誰に投票したか公開','')}${tog('reveal','死亡時に役職を公開','')}${tog('showComp','配役を全員に公開','')}
+  <div class="tog"><div><b>議論時間</b><div class="mute">${fmt(U.cfg.talk)}</div></div><div class="ctr"><button data-a="talk" data-v="-30" aria-label="短く">−</button><button data-a="talk" data-v="30" aria-label="長く">＋</button></div></div></div>
+  <button class="btn big" data-a="start" ${err?'disabled':''}>ゲーム開始</button>`;
+}
+function gameHTML(st){
+  const me=PJ(S.priv&&S.priv.j),host=amHost();
+  const label={night:`${st.night}日目の夜`,day:`${st.d}日目の昼`,vote:`${st.d}日目の投票`,hunter:'ハンター',over:'決着',ann:st.d===0?'配役':st.ann&&/夜/.test(st.ann.title)?st.ann.title:`${st.d}日目`}[st.phase]||'';
+  const unread=me?(me.chans||[]).reduce((a,c)=>a+Math.max(0,(S.chats[c]||[]).length-(U.seen[S.code+c]||0)),0):0;
+  let h=`<div class="top"><span class="tag">${esc(label)}</span><div class="row">${me&&(me.chans||[]).length?`<button class="mini" data-a="chat">チャット${unread?`<span class="badge">${unread}</span>`:''}</button>`:''}<button class="mini" data-a="memo">メモ</button><button class="mini" data-a="menu">メニュー</button></div></div>`;
+  if(st.phase==='over')return h+overHTML(st.over);
+  if(!me)return h+`<div class="card"><p>この部屋のゲームはすでに始まっています。観戦のみできます。</p></div>`+phaseHTML(st,null)+hostBar(st);
+  const r=R[me.role];
+  h+=`<details class="card" ${U.showRole||st.phase==='ann'&&st.d===0&&U.showRole!==false?'open':''}><summary data-a="roleTg">${gl(me.role)}&nbsp; あなたの役職（タップで開閉）</summary><div class="rolecard"><div class="tcs" data-a="revShow" role="button" aria-label="カードを大きく見る">${cardSVG(me.role)}</div><div class="disp">${r.n}</div><div class="c-${r.f}" style="font-weight:700">${esc(me.team)}</div><p class="mute" style="text-align:left">${r.d}</p>${(me.knows||[]).map(l=>`<p style="text-align:left;font-weight:700">${esc(l)}</p>`).join('')}</div></details>`;
+  if(!me.alive)h+=`<div class="msg">あなたは死亡しました。霊界チャットで観戦できます。生きている人に情報を伝えないでください。</div>`;
+  if(me.msgs&&me.msgs.length)h+=`<div class="card"><b>あなたへのお知らせ</b>${me.msgs.slice(0,6).map(m=>`<div class="msg">${esc(m)}</div>`).join('')}${me.msgs.length>6?`<details><summary class="mute">過去のお知らせ</summary>${me.msgs.slice(6).map(m=>`<div class="msg">${esc(m)}</div>`).join('')}</details>`:''}</div>`;
+  return h+phaseHTML(st,me)+hostBar(st);
+}
+function phaseHTML(st,me){
+  const sp=me&&me.spec;
+  if(st.phase==='ann')return `<div class="card"><h2>${esc(st.ann.title)}</h2>${linesHTML(st.ann.lines)}${amHost()?'':'<p class="mute">ホストが次へ進めます</p>'}</div>`;
+  if(st.phase==='day'){
+    return `<h2>議論の時間</h2><div class="timer" id="tm">--:--</div>${st.timer&&st.timer.paused?'<p class="mute" style="text-align:center">一時停止中</p>':''}${playersHTML(st)}`;
+  }
+  if(['night','vote','hunter'].includes(st.phase)){
+    let h='';
+    if(sp&&sp.k===st.ak)h+=actionHTML(sp,me);
+    else if(st.phase==='hunter')h+=`<div class="card"><p>${esc(st.hunter)}さんはハンターでした。道連れにする人を選んでいます…</p></div>`;
+    else if(st.phase==='night')h+=`<div class="card"><div class="lantern"></div><p class="mute" style="text-align:center">夜が明けるのを待っています</p></div>`;
+    else h+=`<div class="card"><p class="mute">投票の結果を待っています</p></div>`;
+    if(st.prog)h+=`<p class="mute" style="text-align:center">完了 ${st.prog.done} / ${st.prog.need}人</p>`;
+    if(st.phase==='vote')h+=playersHTML(st);
+    return h;
+  }
+  return '';
+}
+function linesHTML(ls){return (ls||[]).map(l=>l.card?`<div class="card" style="font-size:15px">${l.card.map(esc).join('<br>')}</div>`:l.big!=null?`<div class="big">${esc(l.big)}${l.sub?` <span class="mute">（${esc(R[l.sub]?R[l.sub].n:l.sub)}）</span>`:''}</div>`:`<div class="line">${esc(l.t)}</div>`).join('')}
+function playersHTML(st){const meS=PJ(S.priv&&S.priv.j);return `<div class="card"><b>生存 ${st.players.filter(p=>p.alive).length}人</b><div class="plist" style="margin-top:8px">${st.players.map(p=>`<span class="${p.alive?'':'dead'}${meS&&meS.s===p.s?' me':''}">${av(p.u,p.name)}${esc(p.name)}${!p.alive&&p.role?'・'+R[p.role].n:''}</span>`).join('')}</div></div>`}
+function actionHTML(sp,me){
+  if(U.k!==sp.k){U.k=sp.k;U.sel=[];U.opt=null;U.edit=false}
+  if(me.done&&!(sp.multi&&U.edit))return `<div class="card"><div class="res">${esc(me.res||'記録しました')}</div>${sp.multi?'<button class="btn sub" data-a="edit">選び直す</button>':''}</div>`;
+  const cfg=sp.opts?(U.opt!=null?sp.by[U.opt]:{c:[],n:0}):{c:sp.c,n:sp.n};
+  const opts=sp.opts?`<div class="opts">${sp.opts.map(o=>`<button class="pk${U.opt===o.v?' on':''}" data-a="opt" data-v="${esc(o.v)}" ${o.dis?'disabled':''}>${esc(o.l)}</button>`).join('')}</div>`:'';
+  const cands=cfg.n?`<div class="grid">${cfg.c.map(s=>`<button class="pk${U.sel.includes(s)?' on':''}" data-a="sel" data-v="${s}">${av(puid(s),pname(s))}<span>${esc(pname(s))}</span></button>`).join('')}</div>`:'';
+  const ready=(!sp.opts||U.opt!=null)&&U.sel.length===cfg.n;
+  return `<div class="card"><b>${esc(sp.label)}</b>${sp.info?`<p class="mute" style="white-space:pre-line">${esc(sp.info)}</p>`:''}${opts}${cands}<button class="btn big" data-a="submit" ${ready?'':'disabled'}>${cfg.n||sp.opts?'決定':'確認した'}</button></div>`;
+}
+function overHTML(o){
+  return `<div class="win"><div class="disp ${o.cls}">${esc(o.title)}</div>${o.note?`<p>${esc(o.note)}</p>`:''}</div>
+  <div class="card"><table><tbody>${o.rows.map(p=>`<tr><td>${av(p.u,p.name,1)}</td><td><b>${gl(p.role)} ${esc(p.name)}</b><div class="mute">${p.orig!==p.role?R[p.orig].n+' → ':''}${R[p.role].n}${p.lover?'・恋人':''}${p.cult?'・信者':''}${p.alive?'':'・死亡'}</div></td><td style="text-align:right"><span class="wb ${p.win?'y':'n'}">${p.win?'勝利':'敗北'}</span></td></tr>`).join('')}</tbody></table></div>
+  <details class="card"><summary>ゲームの記録</summary><div class="log">${o.log.map(esc).join('<br>')}</div></details>
+  ${amHost()?'<button class="btn big" data-a="again">同じ部屋でもう一度</button>':'<p class="mute" style="text-align:center">ホストが次のゲームを準備できます</p>'}<button class="btn ghost" data-a="leave">退室する</button>`;
+}
+function hostBar(st){
+  if(!amHost()||st.phase==='over')return '';
+  let b='';
+  if(st.phase==='ann')b=`<button class="btn" data-a="hNext">${st.ann.next==='night'?'夜をはじめる':st.ann.next==='runoff'?'決選投票をはじめる':'次へ'}</button>`;
+  else if(st.phase==='day')b=`<div class="row"><button class="btn sub" data-a="tAdj" data-v="-30">−30秒</button><button class="btn sub" data-a="tPause">${st.timer&&st.timer.paused?'再開':'一時停止'}</button><button class="btn sub" data-a="tAdj" data-v="30">＋30秒</button></div><button class="btn" data-a="hVote">投票をはじめる</button>`;
+  else if(st.prog)b=U.forceAsk?`<div class="row"><button class="btn sub" data-a="forceNo">待つ</button><button class="btn" data-a="force">進める</button></div>`:`<button class="btn sub" data-a="forceAsk">未完了の人を待たずに進める</button>`;
+  return `<div class="hostbar"><div class="in"><small>ホスト操作</small>${b}</div></div>`;
+}
+function dexHTML(){
+  const f=U.dexF||'all',list=IDS.filter(id=>f==='all'||R[id].f===f);
+  return `<div class="top"><h2>役職カード一覧</h2><button class="mini" data-a="dexClose">閉じる</button></div>
+  <div class="tabs" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['all',`すべて ${IDS.length}`],['v','村人'],['w','人狼'],['t','第三']].map(([k,l])=>`<button class="${f===k?'on':''}" data-a="dexF" data-v="${k}">${l}</button>`).join('')}</div>
+  <p class="mute">カードをタップすると大きく表示して、能力を確認できます。</p>
+  <div class="gal">${list.map(id=>`<button class="gc" data-a="dexCard" data-v="${id}" aria-label="${R[id].n}">${cardSVG(id)}</button>`).join('')}</div>
+  <div class="card"><b>勝敗の決まり方</b><p class="mute">人狼が全滅 → 村人陣営の勝ち。人狼の数が人間以上 → 人狼陣営の勝ち。殺人鬼・放火魔が生きている間は決着しない。決着時に恋人2人が生存なら恋人の勝ち、そうでなく妖狐か子狐が生存なら妖狐の勝ち。コウモリ・賭博師・賞金稼ぎ・天邪鬼・身代わり・遺産相続人・詐欺師・野次馬は条件を満たせば追加で勝利。</p></div>`;
+}
+function renderOverlay(force){
+  const o=$('#ovl');
+  if(U.menu){
+    const st=S.st||{};
+    o.innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet" style="height:auto;max-height:85vh"><div class="top"><h2>メニュー</h2><button class="mini" data-a="menuClose">閉じる</button></div>
+    <p class="mute">部屋コード ${esc(S.code)}</p>${st.comp?`<div class="card"><b>この村の配役</b>${chipsOf(st.comp)}</div>`:''}
+    <button class="btn sub" data-a="dexOpen">役職図鑑</button>
+    ${U.quitAsk?`<p class="err">この端末を部屋から外しますか？${amHost()?'（ホストが抜けるとゲームは止まります）':''}</p><div class="row"><button class="btn ghost" data-a="quitNo">やめる</button><button class="btn" data-a="leave">退室する</button></div>`:'<button class="btn ghost" data-a="quit">退室する</button>'}</div></div>`;
+    return;
+  }
+  if(U.memo){memoOverlay(o,force);return}
+  if(U.chat){
+    const me=PJ(S.priv&&S.priv.j),chans=(me&&me.chans)||[];
+    if(!chans.length){U.chat=false;o.innerHTML='';return}
+    if(!chans.includes(U.ch))U.ch=chans[0];
+    const msgs=S.chats[U.ch]||[];U.seen[S.code+U.ch]=msgs.length;LS.set('jo_seen',U.seen);
+    const keep=o.querySelector('#ci'),val=keep?keep.value:'',foc=document.activeElement===keep;
+    o.innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet"><div class="top"><h2>${CHAN[U.ch]}</h2><button class="mini" data-a="chatClose">閉じる</button></div>
+    ${chans.length>1?`<div class="tabs">${chans.map(c=>`<button class="${c===U.ch?'on':''}" data-a="chTab" data-v="${c}">${CHAN[c].replace('チャット','')}</button>`).join('')}</div>`:''}
+    <div class="chatlog" id="cl">${msgs.length?msgs.map(m=>`<div class="bubw${m.u===S.uid?' me':''}">${m.u===S.uid?'':av(m.u,m.n)}<div class="bub${m.u===S.uid?' me':''}"><b>${esc(m.n)}</b>${esc(m.x)}</div></div>`).join(''):'<p class="mute">まだメッセージはありません。ここでの会話はメンバーにしか見えません。</p>'}</div>
+    <form class="row" data-f="chatForm" style="margin-top:8px"><input id="ci" class="inp" maxlength="200" placeholder="メッセージ" autocomplete="off"><button class="btn" style="flex:0 0 30%;margin:0">送信</button></form></div></div>`;
+    const ci=$('#ci');ci.value=val;if(foc)ci.focus();const cl=$('#cl');cl.scrollTop=cl.scrollHeight;
+    return;
+  }
+  o.innerHTML='';
+}
+
+/* ===================== 顔写真 ===================== */
+const okImg=im=>typeof im==='string'&&im.length<60000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(im);
+const puid=s=>{const p=S.st&&S.st.players&&S.st.players[s];return p?p.u:null};
+const avKey=u=>'avu-'+String(u).replace(/[^A-Za-z0-9]/g,'');
+let AVCSS='';
+function avStyles(){const css=Object.entries(S.players||{}).filter(([u,p])=>p&&okImg(p.img)).map(([u,p])=>`.${avKey(u)}{background-image:url("${p.img}")}`).join('\n');
+  if(css!==AVCSS){AVCSS=css;let el=document.getElementById('avcss');if(!el){el=document.createElement('style');el.id='avcss';document.head.appendChild(el)}el.textContent=css}}
+function av(u,name,big){const p=u&&S.players&&S.players[u],im=p&&p.img;const c=['#6fa8e8','#e3584c','#bb8de8','#7cc79a','#f0a83a','#e88fb4'][[...String(name||'?')].reduce((a,ch)=>a+ch.charCodeAt(0),0)%6];
+  return okImg(im)?`<span class="av ph ${avKey(u)}${big?' L':''}"></span>`:`<span class="av${big?' L':''}"><i style="background:${c}">${esc([...String(name||'?')][0])}</i></span>`}
+const pdata=()=>{const o={name:U.name,t:Date.now()};if(okImg(U.img))o.img=U.img;return o};
+function loadImg(file){
+  const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{
+    const z=128,c=document.createElement('canvas');c.width=c.height=z;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
+    x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);const d=c.toDataURL('image/jpeg',.72);
+    if(!okImg(d)){U.err='写真を読み込めませんでした';return render()}
+    U.img=d;LS.set('jo_img',d);if(S.code&&S.players&&S.players[S.uid])Net.set(rp('players/'+S.uid+'/img'),d);render()};
+    im.onerror=()=>{U.err='この画像は使えませんでした';render()};im.src=rd.result};rd.readAsDataURL(file);
+}
+
+/* ===================== タロット風カード ===================== */
+/* 役職イラスト（200x200 の座標系） */
+const ILL=(()=>{
+const g='#e2c070',c='#fbf1d8',k='#0b0a12',s='#f1cfae',r='#d9473a',o='#e8893a',gr='#6cbf7c',pu='#a77ad6',bl='#7fb2ff';
+const T=(x,y,sc,body)=>`<g transform="translate(${x} ${y}) scale(${sc})">${body}</g>`;
+const wolf=(x,y,sc,f,eye,extra='')=>T(x-50*sc,y-52*sc,sc,`<path d="M18 34L30 2L44 26H56L70 2L82 34L94 58L74 76L60 100L50 104L40 100L26 76L6 58Z" fill="${f}" stroke="${g}" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 12L34 27L40 25ZM72 12L66 27L60 25Z" fill="${c}" opacity=".35"/><path d="M40 64L50 58L60 64L58 92H42Z" fill="${c}" opacity=".18"/><path d="M28 50L44 55L31 59ZM72 50L56 55L69 59Z" fill="${eye}"/><ellipse cx="50" cy="91" rx="6" ry="4" fill="${k}"/><path d="M42 97Q50 102 58 97" stroke="${k}" stroke-width="2" fill="none"/>${extra}`);
+const fox=(x,y,sc,f,extra='')=>T(x-50*sc,y-50*sc,sc,`<path d="M10 42L20 0L42 30H58L80 0L90 42L82 70L50 100L18 70Z" fill="${f}" stroke="${g}" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 10L28 32L36 30ZM78 10L72 32L64 30Z" fill="${c}" opacity=".5"/><path d="M14 54L50 100L32 62ZM86 54L50 100L68 62Z" fill="${c}"/><path d="M28 50Q36 46 42 52M72 50Q64 46 58 52" stroke="${k}" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="94" rx="5" ry="3.5" fill="${k}"/>${extra}`);
+const cat=(x,y,sc,f,eye,tails=1)=>T(x-50*sc,y-60*sc,sc,`${tails>1?`<path d="M66 112Q108 98 100 56" stroke="${f}" stroke-width="9" fill="none" stroke-linecap="round"/>`:''}<path d="M66 112Q98 104 90 72" stroke="${f}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M30 52Q18 100 32 118H68Q82 100 70 52Z" fill="${f}" stroke="${g}" stroke-width="2"/><circle cx="50" cy="36" r="23" fill="${f}" stroke="${g}" stroke-width="2"/><path d="M30 26L31 4L46 18ZM70 26L69 4L54 18Z" fill="${f}" stroke="${g}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="41" cy="36" rx="4" ry="6" fill="${eye}"/><ellipse cx="59" cy="36" rx="4" ry="6" fill="${eye}"/><path d="M47 46L50 49L53 46" stroke="${g}" stroke-width="1.6" fill="none"/>`);
+const person=(x,y,sc,body,head=s,extra='')=>T(x-30*sc,y-10*sc,sc,`<path d="M6 100Q4 50 30 40Q56 50 54 100Z" fill="${body}" stroke="${g}" stroke-width="2"/><circle cx="30" cy="24" r="17" fill="${head}" stroke="${g}" stroke-width="2"/>${extra}`);
+const star=(x,y,rr,f=g)=>`<path d="M${x} ${y-rr}L${x+rr*.28} ${y-rr*.28}L${x+rr} ${y}L${x+rr*.28} ${y+rr*.28}L${x} ${y+rr}L${x-rr*.28} ${y+rr*.28}L${x-rr} ${y}L${x-rr*.28} ${y-rr*.28}Z" fill="${f}"/>`;
+const ball=(x,y,rr,f,crack)=>`<path d="M${x-rr*.7} ${y+rr*.85}h${rr*1.4}l${rr*.25} ${rr*.5}h-${rr*1.9}z" fill="${g}"/><circle cx="${x}" cy="${y}" r="${rr}" fill="${f}" opacity=".85" stroke="${g}" stroke-width="3"/><ellipse cx="${x-rr*.35}" cy="${y-rr*.4}" rx="${rr*.22}" ry="${rr*.14}" fill="#fff" opacity=".7" transform="rotate(-35 ${x-rr*.35} ${y-rr*.4})"/>${crack?`<path d="M${x+rr*.1} ${y-rr}l-${rr*.25} ${rr*.5} ${rr*.3} ${rr*.2}-${rr*.35} ${rr*.55}" stroke="${k}" stroke-width="3" fill="none"/>`:''}`;
+const mask=(x,y,sc,f,mouth)=>T(x-40*sc,y-45*sc,sc,`<path d="M4 10Q40 -4 76 10Q80 60 40 90Q0 60 4 10Z" fill="${f}" stroke="${g}" stroke-width="2.5"/><path d="M18 32Q26 26 34 32Q26 38 18 32ZM46 32Q54 26 62 32Q54 38 46 32Z" fill="${k}"/>${mouth}`);
+return {
+villager:person(100,40,1.6,'#6b8a4a',s,`<path d="M8 20Q30 2 52 20Z" fill="#d8b25a" stroke="${g}" stroke-width="1.5"/>`)+`<path d="M152 30V190" stroke="#8a6a3a" stroke-width="6"/><path d="M138 30v-20M152 30v-24M166 30v-20M136 30h32" stroke="${g}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+seer:ball(100,95,58,bl)+star(100,92,16,'#fff')+star(40,30,8)+star(165,40,6)+star(170,150,5),
+sage:`<path d="M20 150Q60 130 100 150Q140 130 180 150V180Q140 160 100 180Q60 160 20 180Z" fill="${c}" stroke="${g}" stroke-width="3"/><path d="M100 150V180" stroke="${g}" stroke-width="2"/>${[0,1,2].map(i=>`<path d="M${32+i*0} ${158+i*6}h50M118 ${158+i*6}h50" stroke="#a09070" stroke-width="2"/>`).join('')}<path d="M60 80Q100 40 140 80Q100 120 60 80Z" fill="${c}" stroke="${g}" stroke-width="3"/><circle cx="100" cy="80" r="16" fill="${bl}"/><circle cx="100" cy="80" r="7" fill="${k}"/>`+[0,1,2,3,4,5,6,7].map(i=>{const a=i/8*Math.PI*2;return `<line x1="${100+Math.cos(a)*48}" y1="${80+Math.sin(a)*48}" x2="${100+Math.cos(a)*60}" y2="${80+Math.sin(a)*60}" stroke="${g}" stroke-width="3"/>`}).join(''),
+apprentice:ball(100,110,40,bl)+`<path d="M100 70Q96 40 76 34Q86 56 100 70ZM100 70Q106 44 128 40Q118 60 100 70Z" fill="${gr}" stroke="${g}" stroke-width="2"/>`+star(150,60,8)+star(50,80,6),
+pseer:ball(100,95,58,'#8a8fb0',1)+`<text x="100" y="118" text-anchor="middle" font-size="54" font-weight="700" fill="${c}" font-family="sans-serif">?</text>`+star(40,40,6),
+medium:`<rect x="78" y="110" width="44" height="76" rx="4" fill="${c}" stroke="${g}" stroke-width="3"/><path d="M100 110V96" stroke="${k}" stroke-width="3"/><path d="M100 60Q118 84 100 98Q82 84 100 60Z" fill="${o}"/><path d="M100 72Q108 86 100 94Q92 86 100 72Z" fill="#ffe08a"/><path d="M130 30Q160 20 168 50Q176 80 160 96L150 88L142 100L134 88Q122 60 130 30Z" fill="${c}" opacity=".55"/><circle cx="146" cy="50" r="4" fill="${k}"/><circle cx="160" cy="50" r="4" fill="${k}"/><path d="M60 186h80" stroke="${g}" stroke-width="4"/>`,
+knight:`<path d="M30 30L170 170M170 30L30 170" stroke="#c9ced8" stroke-width="10" stroke-linecap="round"/><path d="M22 22l20 6-14 14zM178 22l-20 6 14 14z" fill="${g}"/><path d="M100 30L156 48V100Q156 150 100 180Q44 150 44 100V48Z" fill="#3c5fa0" stroke="${g}" stroke-width="5"/><path d="M100 54V156M70 92H130" stroke="${g}" stroke-width="8"/>`,
+doctor:`<rect x="62" y="70" width="76" height="110" rx="14" fill="${c}" stroke="${g}" stroke-width="4"/><rect x="76" y="40" width="48" height="32" rx="6" fill="#8fa4c8" stroke="${g}" stroke-width="3"/><path d="M100 98V150M74 124H126" stroke="${gr}" stroke-width="14" stroke-linecap="round"/><rect x="132" y="150" width="50" height="22" rx="11" fill="${bl}" stroke="${g}" stroke-width="2" transform="rotate(-30 157 161)"/>`,
+twin:person(68,46,1.4,'#4f7fbf')+person(132,46,1.4,'#4f7fbf')+`<path d="M86 128Q100 120 114 128" stroke="${s}" stroke-width="8" fill="none" stroke-linecap="round"/>`+star(100,30,10),
+nekomata:cat(100,100,1.5,'#e8e0d0','#4a8f5a',2),
+baker:`<path d="M30 150Q30 110 100 108Q170 110 170 150Q170 172 100 172Q30 172 30 150Z" fill="#c98a42" stroke="${g}" stroke-width="3"/><path d="M60 128l12 20M92 122l10 24M124 124l10 22" stroke="#8a5a26" stroke-width="5" stroke-linecap="round"/><path d="M20 96L150 40Q166 36 170 48Q172 58 160 62L32 112Q18 116 16 106Q14 98 20 96Z" fill="#dba25a" stroke="${g}" stroke-width="3"/><path d="M60 66q-8-14 0-26M90 56q-8-14 0-26M120 46q-8-14 0-26" stroke="${c}" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/>`,
+witch:`<path d="M40 70L100 6L118 40L160 70Z" fill="#3a2c5a" stroke="${g}" stroke-width="3" stroke-linejoin="round"/><ellipse cx="100" cy="72" rx="80" ry="12" fill="#3a2c5a" stroke="${g}" stroke-width="3"/><path d="M60 64h80" stroke="${pu}" stroke-width="8"/><path d="M40 120h120Q160 190 100 190Q40 190 40 120Z" fill="#2a2a30" stroke="${g}" stroke-width="3"/><ellipse cx="100" cy="120" rx="64" ry="12" fill="${gr}"/><circle cx="80" cy="104" r="8" fill="${gr}"/><circle cx="118" cy="96" r="6" fill="${gr}"/><circle cx="100" cy="86" r="4" fill="${gr}"/>`,
+hunter:`<circle cx="130" cy="78" r="50" fill="none" stroke="${r}" stroke-width="6"/><circle cx="130" cy="78" r="30" fill="none" stroke="${c}" stroke-width="6"/><circle cx="130" cy="78" r="10" fill="${r}"/><path d="M14 176L120 70" stroke="#5a4a3a" stroke-width="14" stroke-linecap="round"/><path d="M14 176L50 140" stroke="#8a6a3a" stroke-width="22" stroke-linecap="round"/><path d="M60 128l14 14" stroke="${g}" stroke-width="5"/>`,
+elder:`<circle cx="92" cy="70" r="40" fill="${s}" stroke="${g}" stroke-width="3"/><path d="M56 80Q92 200 128 80Q110 96 92 92Q74 96 56 80Z" fill="${c}" stroke="${g}" stroke-width="2"/><path d="M70 58q8-6 16 0M98 58q8-6 16 0" stroke="${c}" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="78" cy="66" r="3" fill="${k}"/><circle cx="106" cy="66" r="3" fill="${k}"/><path d="M150 60q16 0 16 16V190" stroke="#8a6a3a" stroke-width="8" fill="none" stroke-linecap="round"/>`,
+prince:`<path d="M30 150L22 60L64 100L100 40L136 100L178 60L170 150Z" fill="${g}" stroke="#fff3cf" stroke-width="3" stroke-linejoin="round"/><rect x="28" y="150" width="144" height="24" rx="4" fill="${g}" stroke="#fff3cf" stroke-width="3"/><circle cx="100" cy="128" r="12" fill="${bl}"/><circle cx="58" cy="132" r="8" fill="${r}"/><circle cx="142" cy="132" r="8" fill="${r}"/><circle cx="22" cy="60" r="7" fill="#fff3cf"/><circle cx="100" cy="40" r="7" fill="#fff3cf"/><circle cx="178" cy="60" r="7" fill="#fff3cf"/>`,
+mayor:`<path d="M20 80L100 30L180 80Z" fill="${c}" stroke="${g}" stroke-width="3"/><rect x="30" y="80" width="140" height="12" fill="${g}"/>${[46,78,110,142].map(x=>`<rect x="${x}" y="96" width="12" height="70" fill="${c}"/>`).join('')}<rect x="20" y="166" width="160" height="16" fill="${g}"/><circle cx="100" cy="62" r="10" fill="${bl}"/><path d="M100 30V4" stroke="${g}" stroke-width="3"/><path d="M100 4h26l-6 8 6 8h-26" fill="${r}"/>`,
+detective:`<circle cx="84" cy="80" r="50" fill="${bl}" opacity=".35" stroke="${g}" stroke-width="10"/><path d="M120 118L176 174" stroke="#6a4a2a" stroke-width="18" stroke-linecap="round"/><ellipse cx="70" cy="68" rx="14" ry="9" fill="#fff" opacity=".6" transform="rotate(-35 70 68)"/>${[[30,170],[52,182],[74,168]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="10" fill="${c}" opacity=".5"/>`).join('')}`,
+watcher:`<path d="M100 10v20" stroke="${g}" stroke-width="4"/><path d="M84 30h32l10 20H74Z" fill="${g}"/><rect x="70" y="50" width="60" height="96" rx="8" fill="#ffd77a" opacity=".85" stroke="${g}" stroke-width="5"/><path d="M80 50v96M120 50v96" stroke="${g}" stroke-width="3"/><path d="M100 74Q114 98 100 112Q86 98 100 74Z" fill="${o}"/><path d="M66 146h68l-10 18H76Z" fill="${g}"/><path d="M40 100Q100 40 160 100" stroke="#ffd77a" stroke-width="2" fill="none" opacity=".5"/>`,
+cursed:person(100,40,1.6,'#5a4a6a')+[0,1,2,3,4].map(i=>`<ellipse cx="${46+i*27}" cy="${126+(i%2)*6}" rx="15" ry="9" fill="none" stroke="#a9adb8" stroke-width="5"/>`).join('')+`<path d="M86 50l28 18M114 50l-28 18" stroke="${pu}" stroke-width="5"/>`,
+redhood:`<path d="M100 12Q160 20 170 190H30Q40 20 100 12Z" fill="${r}" stroke="${g}" stroke-width="3"/><circle cx="100" cy="76" r="30" fill="${s}"/><path d="M70 66Q100 30 130 66Q118 50 100 50Q82 50 70 66Z" fill="#6a3a2a"/><circle cx="90" cy="80" r="3.5" fill="${k}"/><circle cx="110" cy="80" r="3.5" fill="${k}"/><path d="M94 92q6 4 12 0" stroke="${k}" stroke-width="2" fill="none"/><path d="M120 150h48l-6 34h-36Z" fill="#c9a060" stroke="${g}" stroke-width="2"/><path d="M126 150q18-24 36 0" stroke="#c9a060" stroke-width="4" fill="none"/>`,
+lawyer:`<path d="M100 20V170M60 180h80" stroke="${g}" stroke-width="8" stroke-linecap="round"/><path d="M30 60H170" stroke="${g}" stroke-width="6"/><circle cx="100" cy="20" r="9" fill="${g}"/><path d="M30 60L12 116M30 60L48 116M170 60L152 116M170 60L188 116" stroke="${g}" stroke-width="2"/><path d="M8 116h44q-22 26-44 0ZM148 116h44q-22 26-44 0Z" fill="${g}"/>`,
+dreamer:`<path d="M120 20A70 70 0 1 0 170 140A56 56 0 1 1 120 20Z" fill="#ffe7a0" stroke="${g}" stroke-width="3"/><path d="M84 92q8 6 16 0M60 110q8 6 16 0" stroke="${k}" stroke-width="3" fill="none" stroke-linecap="round"/><text x="150" y="70" font-size="30" font-weight="700" fill="${c}" font-family="sans-serif">Z</text><text x="170" y="40" font-size="20" font-weight="700" fill="${c}" font-family="sans-serif">z</text><path d="M20 168q80-24 160 0v18H20Z" fill="${c}" opacity=".8"/>`,
+eavesdrop:`<path d="M96 30Q150 30 150 86Q150 120 120 140Q104 152 106 176Q100 190 84 184Q72 176 80 150Q86 132 70 118Q50 100 58 70Q66 30 96 30Z" fill="${s}" stroke="${g}" stroke-width="3"/><path d="M84 70Q100 54 116 72Q124 92 104 104" stroke="#c99a7a" stroke-width="6" fill="none"/>${[0,1,2].map(i=>`<path d="M${30-i*12} ${60-i*8}Q${16-i*12} 100 ${30-i*12} ${140+i*8}" stroke="${c}" stroke-width="4" fill="none" opacity="${.8-i*.2}"/>`).join('')}`,
+coroner:`<rect x="104" y="40" width="80" height="120" rx="6" fill="${c}" stroke="${g}" stroke-width="3"/><rect x="126" y="32" width="36" height="14" rx="3" fill="${g}"/>${[0,1,2,3].map(i=>`<path d="M116 ${70+i*20}h56" stroke="#a09070" stroke-width="3"/>`).join('')}<path d="M24 92Q24 40 70 40Q116 40 116 92Q116 116 100 122V146H40V122Q24 116 24 92Z" fill="${c}" stroke="${g}" stroke-width="3"/><circle cx="52" cy="90" r="12" fill="${k}"/><circle cx="88" cy="90" r="12" fill="${k}"/><path d="M70 104l-6 12h12Z" fill="${k}"/><path d="M52 146v-12M64 146v-12M76 146v-12M88 146v-12" stroke="${k}" stroke-width="3"/>`,
+silencer:`<path d="M30 100Q100 40 170 100Q100 160 30 100Z" fill="${r}" stroke="${g}" stroke-width="3"/><path d="M30 100Q100 112 170 100" stroke="#7a1a1a" stroke-width="4"/><path d="M40 60L160 140M160 60L40 140" stroke="${c}" stroke-width="22" stroke-linecap="round" opacity=".95"/>`,
+judge:`<rect x="30" y="150" width="140" height="26" rx="6" fill="#6a4a2a" stroke="${g}" stroke-width="3"/><g transform="rotate(-35 100 90)"><rect x="40" y="62" width="90" height="46" rx="10" fill="#8a5a2a" stroke="${g}" stroke-width="3"/><rect x="40" y="72" width="90" height="8" fill="${g}"/><rect x="40" y="90" width="90" height="8" fill="${g}"/><rect x="80" y="108" width="12" height="84" rx="5" fill="#8a5a2a" stroke="${g}" stroke-width="2"/></g>`,
+wolf:wolf(100,100,1.7,'#5a5560','#ffd25a'),
+bigwolf:wolf(100,100,1.95,'#2a2630','#ff5a4a',`<path d="M64 40l14 24" stroke="${c}" stroke-width="3" opacity=".7"/>`),
+cub:wolf(100,108,1.3,'#8a8090','#fff')+`<circle cx="80" cy="102" r="4" fill="${k}"/><circle cx="120" cy="102" r="4" fill="${k}"/>`+star(150,40,8)+star(48,50,6),
+cursewolf:`<circle cx="100" cy="100" r="92" fill="none" stroke="${pu}" stroke-width="3" stroke-dasharray="6 8"/>`+wolf(100,100,1.6,'#3a2a4a','#c89bff')+[0,1,2,3,4,5].map(i=>{const a=i/6*Math.PI*2;return `<text x="${100+Math.cos(a)*82}" y="${106+Math.sin(a)*82}" text-anchor="middle" font-size="18" fill="${pu}" font-family="serif">✶</text>`}).join(''),
+wisewolf:wolf(100,92,1.55,'#5a5560','#ffd25a',`<circle cx="70" cy="54" r="13" fill="none" stroke="${g}" stroke-width="3"/><path d="M83 54h6" stroke="${g}" stroke-width="3"/>`)+`<path d="M40 176Q70 164 100 176Q130 164 160 176V196Q130 184 100 196Q70 184 40 196Z" fill="${c}" stroke="${g}" stroke-width="2"/>`,
+madman:mask(100,100,1.9,c,`<path d="M16 54Q40 80 64 54Q40 66 16 54Z" fill="${r}"/><path d="M22 28q4-8 10 0M50 28q4-8 10 0" stroke="${k}" stroke-width="2" fill="none"/>`)+`<path d="M40 34q6-14 18-6M160 34q-6-14-18-6" stroke="${r}" stroke-width="3" fill="none"/>`,
+fanatic:`<path d="M140 20A50 50 0 1 0 170 100A40 40 0 1 1 140 20Z" fill="#ff8a7a" opacity=".85"/><path d="M76 190V120Q76 96 88 80L98 60Q104 54 104 66V120M124 190V120Q124 96 112 80L102 60Q96 54 96 66V120" fill="${s}" stroke="${g}" stroke-width="3" stroke-linejoin="round"/>`,
+whisper:`<path d="M20 190Q20 90 80 70Q120 90 120 190Z" fill="#3a3450" stroke="${g}" stroke-width="3"/><path d="M50 70Q80 20 110 70Q100 110 80 112Q60 110 50 70Z" fill="#3a3450" stroke="${g}" stroke-width="3"/><circle cx="88" cy="86" r="16" fill="${s}"/>${[0,1,2].map(i=>`<path d="M${116+i*10} ${80-i*4}q8 6 0 14" stroke="${c}" stroke-width="3" fill="none"/>`).join('')}`+wolf(160,70,.75,'#5a5560','#ffd25a'),
+agitator:`<path d="M30 90L130 40V160L30 110Z" fill="${r}" stroke="${g}" stroke-width="4" stroke-linejoin="round"/><rect x="14" y="86" width="20" height="28" rx="4" fill="${g}"/><path d="M56 112l10 50h22l-8-40" fill="${g}"/>${[0,1,2].map(i=>`<path d="M${146+i*12} ${66-i*10}Q${162+i*14} 100 ${146+i*12} ${134+i*10}" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}`,
+illusion:`<path d="M100 100m0-6a6 6 0 1 1-6 6a14 14 0 1 1 14 14a24 24 0 1 1-24-24a34 34 0 1 1 34 34a44 44 0 1 1-44-44" stroke="${pu}" stroke-width="5" fill="none"/><path d="M50 100Q100 60 150 100Q100 140 50 100Z" fill="${c}" stroke="${g}" stroke-width="3"/><circle cx="100" cy="100" r="18" fill="${pu}"/><circle cx="100" cy="100" r="8" fill="${k}"/>`,
+powerful:`<path d="M100 40V196" stroke="${g}" stroke-width="10" stroke-linecap="round"/><circle cx="100" cy="36" r="20" fill="${r}" stroke="${g}" stroke-width="5"/><path d="M40 110L32 60L62 84L100 50L138 84L168 60L160 110Z" fill="${g}" stroke="#fff3cf" stroke-width="2"/><circle cx="100" cy="92" r="9" fill="${r}"/>`,
+blackcat:`<circle cx="150" cy="44" r="26" fill="#ffe7a0" opacity=".8"/>`+cat(100,104,1.55,'#121018','#ffd24a'),
+fox:fox(100,100,1.7,o)+star(36,36,7)+star(166,150,6),
+kitsune:`<path d="M120 150Q190 150 180 80Q176 50 150 60Q170 110 110 130Z" fill="${o}" stroke="${g}" stroke-width="3"/><path d="M176 70Q172 54 156 60Q168 66 168 80Z" fill="${c}"/>`+fox(84,110,1.15,o),
+immoral:`<path d="M100 180L30 108Q10 82 30 58Q56 34 84 56L100 70L116 56Q144 34 170 58Q190 82 170 108Z" fill="${pu}" stroke="${g}" stroke-width="3"/><path d="M100 70L86 100L110 118L92 150" stroke="${k}" stroke-width="5" fill="none"/><path d="M140 20L150 30L104 120L96 112Z" fill="#c9ced8" stroke="${g}" stroke-width="2"/><path d="M150 30L170 14M144 24L160 40" stroke="${g}" stroke-width="6" stroke-linecap="round"/>`,
+cupid:`<path d="M40 30Q150 100 40 170" stroke="${g}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M40 30V170" stroke="${c}" stroke-width="2"/><path d="M20 100H170" stroke="#c9a070" stroke-width="5"/><path d="M168 88l22 12-22 12z" fill="${r}"/><path d="M20 100l-10-12M20 100l-10 12M30 100l-10-12M30 100l-10 12" stroke="${c}" stroke-width="3"/><path d="M130 76l-12-12q-10-12 2-20q10-4 10 6q0-10 10-6q12 8 2 20Z" fill="#ff7a9a" transform="translate(-8 -8) scale(1.1)"/>`,
+jester:`<path d="M100 10V40" stroke="${c}" stroke-width="2"/><circle cx="100" cy="70" r="32" fill="#fff" stroke="${g}" stroke-width="3"/><path d="M68 92Q40 160 54 186Q76 170 84 186Q100 168 116 186Q124 170 146 186Q160 160 132 92Z" fill="#fff" stroke="${g}" stroke-width="3"/><path d="M70 100Q100 110 130 100" stroke="${r}" stroke-width="5" fill="none"/><circle cx="88" cy="66" r="4" fill="${k}"/><circle cx="112" cy="66" r="4" fill="${k}"/><path d="M90 80q10 8 20 0" stroke="${k}" stroke-width="3" fill="none"/>`,
+killer:`<path d="M40 170L120 40Q140 20 150 34Q156 46 140 66L62 184Z" fill="#d8dce6" stroke="${g}" stroke-width="3"/><path d="M120 40L140 66" stroke="#a0a6b4" stroke-width="3"/><rect x="30" y="160" width="40" height="22" rx="4" fill="#3a2a22" stroke="${g}" stroke-width="2" transform="rotate(32 50 171)"/><path d="M20 150L60 186" stroke="#2a1a14" stroke-width="16" stroke-linecap="round"/>`+star(160,140,8,r),
+arson:`<path d="M110 190Q40 186 50 120Q56 90 80 64Q78 96 96 104Q90 60 126 20Q126 66 150 92Q170 120 160 156Q150 188 110 190Z" fill="${o}" stroke="${g}" stroke-width="3"/><path d="M108 186Q74 180 80 146Q84 128 98 116Q100 138 112 142Q112 120 128 104Q130 130 140 146Q146 180 108 186Z" fill="#ffd25a"/><rect x="14" y="140" width="40" height="50" rx="4" fill="${r}" stroke="${g}" stroke-width="2"/><path d="M42 140l10-16h10" stroke="${g}" stroke-width="4" fill="none"/>`,
+cult:`<path d="M100 20Q140 30 150 100L170 190H30L50 100Q60 30 100 20Z" fill="#4a2a6a" stroke="${g}" stroke-width="3"/><path d="M70 80Q100 50 130 80Q126 112 100 118Q74 112 70 80Z" fill="${k}"/><circle cx="88" cy="90" r="4" fill="#ffd25a"/><circle cx="112" cy="90" r="4" fill="#ffd25a"/><circle cx="100" cy="152" r="16" fill="none" stroke="${g}" stroke-width="4"/><circle cx="100" cy="152" r="5" fill="${g}"/>${[20,180].map(x=>`<rect x="${x-6}" y="140" width="12" height="50" fill="${c}"/><path d="M${x} 120q8 10 0 18q-8-8 0-18Z" fill="${o}"/>`).join('')}`,
+lone:`<circle cx="140" cy="54" r="40" fill="#ffe7a0" opacity=".9"/><path d="M0 200L40 150L110 140L170 170L200 200Z" fill="#1a1622" stroke="${g}" stroke-width="2"/><path d="M60 146L64 110L58 96L70 70L60 52L78 62L92 86L120 96L140 92L136 104L120 112L118 146H108L106 120L82 122L76 146Z" fill="#2a2630" stroke="${g}" stroke-width="2.5" stroke-linejoin="round"/>`,
+bat:`<g transform="translate(100 96) scale(1 1.6) translate(-100 -72)"><path d="M100 70Q86 60 90 46L96 54L100 44L104 54L110 46Q114 60 100 70Z" fill="#2a2234"/><path d="M100 70Q60 40 10 60Q30 70 26 90Q46 80 54 100Q66 84 80 98Q86 82 100 96Q114 82 120 98Q134 84 146 100Q154 80 174 90Q170 70 190 60Q140 40 100 70Z" fill="#2a2234" stroke="${g}" stroke-width="3" stroke-linejoin="round"/><circle cx="95" cy="60" r="2.5" fill="${r}"/><circle cx="105" cy="60" r="2.5" fill="${r}"/></g>`+star(40,170,6)+star(160,160,8),
+gambler:`<g transform="rotate(-14 70 110)"><rect x="24" y="64" width="90" height="90" rx="14" fill="${c}" stroke="${g}" stroke-width="4"/>${[[46,86],[92,86],[69,109],[46,132],[92,132]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="${k}"/>`).join('')}</g><g transform="rotate(16 140 90)"><rect x="104" y="40" width="74" height="74" rx="12" fill="${r}" stroke="${g}" stroke-width="4"/><circle cx="124" cy="60" r="7" fill="#fff"/><circle cx="158" cy="94" r="7" fill="#fff"/></g>`,
+bounty:`<rect x="30" y="14" width="120" height="160" rx="4" fill="#e8d3a0" stroke="${g}" stroke-width="3" transform="rotate(-4 90 94)"/><text x="88" y="50" text-anchor="middle" font-size="22" font-weight="700" fill="#5a3a1a" font-family="serif" transform="rotate(-4 90 94)">WANTED</text><circle cx="88" cy="96" r="28" fill="#8a6a4a" transform="rotate(-4 90 94)"/><path d="M140 140Q130 110 160 110Q190 110 180 140Q196 190 160 190Q124 190 140 140Z" fill="#c9a050" stroke="${g}" stroke-width="3"/><text x="160" y="168" text-anchor="middle" font-size="26" font-weight="700" fill="#5a3a1a" font-family="serif">$</text>`,
+amanojaku:mask(100,104,1.9,r,`<path d="M18 58Q40 76 62 58L56 66L50 58L44 68L38 58L32 68L26 58Z" fill="#fff"/>`)+`<path d="M50 40L40 2L70 30ZM150 40L160 2L130 30Z" fill="${c}" stroke="${g}" stroke-width="2"/>`,
+scapegoat:`<path d="M70 50Q40 10 20 30Q40 40 56 64M130 50Q160 10 180 30Q160 40 144 64" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M60 60Q100 40 140 60L130 130Q120 170 100 176Q80 170 70 130Z" fill="${c}" stroke="${g}" stroke-width="3"/><path d="M90 176q10 24 20 0" fill="${c}" stroke="${g}" stroke-width="2"/><path d="M72 96L88 100M128 96L112 100" stroke="${k}" stroke-width="5" stroke-linecap="round"/><ellipse cx="100" cy="150" rx="12" ry="6" fill="#d0b0a0"/>`,
+mimic:mask(72,92,1.4,c,`<path d="M18 52Q40 76 62 52Q40 62 18 52Z" fill="${k}"/>`)+T(80,62,1.4,`<g transform="rotate(14 40 45)"><path d="M4 10Q40 -4 76 10Q80 60 40 90Q0 60 4 10Z" fill="${pu}" stroke="${g}" stroke-width="2.5"/><path d="M18 30Q26 36 34 30Q26 26 18 30ZM46 30Q54 36 62 30Q54 26 46 30Z" fill="${k}"/><path d="M22 66Q40 50 58 66Q40 58 22 66Z" fill="${k}"/></g>`),
+heir:`<path d="M30 90Q30 50 100 50Q170 50 170 90Z" fill="#8a5a2a" stroke="${g}" stroke-width="3"/><rect x="30" y="90" width="140" height="80" rx="4" fill="#a06a32" stroke="${g}" stroke-width="3"/><path d="M30 90H170M60 50V170M140 50V170" stroke="${g}" stroke-width="5"/><rect x="88" y="80" width="24" height="30" rx="3" fill="${g}"/><circle cx="100" cy="92" r="4" fill="${k}"/>${[[64,46],[100,40],[136,46]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="#ffd25a" stroke="${g}"/>`).join('')}`,
+swindler:`<path d="M60 20H140V100H60Z" fill="#1a1622" stroke="${g}" stroke-width="3"/><path d="M60 82H140" stroke="${r}" stroke-width="10"/><ellipse cx="100" cy="104" rx="70" ry="12" fill="#1a1622" stroke="${g}" stroke-width="3"/><circle cx="100" cy="150" r="36" fill="#ffd25a" stroke="${g}" stroke-width="4"/><text x="100" y="164" text-anchor="middle" font-size="40" font-weight="700" fill="#8a6a1a" font-family="serif">¥</text>`+star(160,150,8)+star(36,150,6),
+gawker:`<rect x="30" y="70" width="60" height="90" rx="20" fill="#2a2a34" stroke="${g}" stroke-width="3"/><rect x="110" y="70" width="60" height="90" rx="20" fill="#2a2a34" stroke="${g}" stroke-width="3"/><rect x="84" y="90" width="32" height="30" fill="#2a2a34" stroke="${g}" stroke-width="3"/><circle cx="60" cy="140" r="22" fill="${bl}" stroke="${g}" stroke-width="4"/><circle cx="140" cy="140" r="22" fill="${bl}" stroke="${g}" stroke-width="4"/><circle cx="54" cy="134" r="6" fill="#fff" opacity=".7"/><circle cx="134" cy="134" r="6" fill="#fff" opacity=".7"/>`
+};})();
+
+let CID=0;
+const roman=n=>[[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((a,[v,s])=>{while(n>=v){a+=s;n-=v}return a},'');
+/* 役職イラスト画像（cards/役職ID.webp|jpg|png があれば使う） */
+const ART={};let artT=null;
+function loadArt(){IDS.forEach(id=>{const ex=['webp','jpg','png'];const tryN=i=>{if(i>=ex.length)return;const im=new Image();im.onload=()=>{ART[id]=im.src;clearTimeout(artT);artT=setTimeout(()=>{if(U.dex)render()},150)};im.onerror=()=>tryN(i+1);im.src=`cards/${id}.${ex[i]}`};tryN(0)})}
+function cardSVG(id){
+  const r=R[id],f=r.f,u=++CID,g='#e2c070',num=roman(IDS.indexOf(id)+1);
+  const pal={v:['#24467e','#0b1630','#8cc0ff'],w:['#6a1622','#14060a','#ff6f5e'],t:['#45206e','#110a24','#cfa2ff']}[f];
+  const h=[...id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),rnd=k=>((h*(k+3)*2654435761)>>>0)%1000/1000;
+  const stars=Array.from({length:16},(_,k)=>`<circle cx="${50+rnd(k)*200}" cy="${70+rnd(k+40)*300}" r="${.8+rnd(k+80)*1.5}" fill="#fff" opacity="${.25+rnd(k+9)*.5}"/>`).join('');
+  const rays=Array.from({length:28},(_,k)=>{const a=k/28*Math.PI*2,r1=60,r2=k%2?150:190;return `<line x1="${150+Math.cos(a)*r1}" y1="${245+Math.sin(a)*r1}" x2="${150+Math.cos(a)*r2}" y2="${245+Math.sin(a)*r2}" stroke="${pal[2]}" stroke-width="${k%2?1:2}" opacity=".22"/>`}).join('');
+  const corner=(x,y)=>`<path d="M${x} ${y-7}l7 7-7 7-7-7z" fill="${g}"/>`;
+  const nmSize=r.n.length>5?(r.n.length>6?20:23):28;
+  return `<svg viewBox="0 0 300 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${r.n}のカード"><defs><linearGradient id="cg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient><radialGradient id="cw${u}" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="${pal[2]}" stop-opacity=".45"/><stop offset="1" stop-color="${pal[1]}" stop-opacity="0"/></radialGradient><clipPath id="ca${u}"><path d="M46 404V168A104 104 0 0 1 254 168V404Z"/></clipPath></defs>
+  <rect x="3" y="3" width="294" height="494" rx="18" fill="url(#cg${u})" stroke="${g}" stroke-width="4"/><rect x="15" y="15" width="270" height="470" rx="10" fill="none" stroke="${g}" stroke-width="1.4" opacity=".85"/>
+  ${corner(15,15)}${corner(285,15)}${corner(15,485)}${corner(285,485)}
+  
+  ${ART[id]?`<clipPath id="cf${u}"><rect x="15" y="15" width="270" height="470" rx="10"/></clipPath><linearGradient id="cd${u}" x1="0" y1="0" x2="0" y2="1"><stop offset=".62" stop-color="${pal[1]}" stop-opacity="0"/><stop offset=".9" stop-color="${pal[1]}" stop-opacity=".95"/></linearGradient>
+  <g clip-path="url(#cf${u})"><image href="${ART[id]}" x="15" y="15" width="270" height="470" preserveAspectRatio="xMidYMid slice"/><rect x="15" y="15" width="270" height="470" fill="url(#cd${u})"/></g><rect x="15" y="15" width="270" height="470" rx="10" fill="none" stroke="${g}" stroke-width="2"/>`:`
+  <path d="M46 404V168A104 104 0 0 1 254 168V404Z" fill="${pal[1]}"/>
+  <g clip-path="url(#ca${u})"><rect x="40" y="60" width="220" height="350" fill="url(#cw${u})"/>${rays}${stars}<g transform="translate(55 150) scale(.95)">${ILL[id]||''}</g></g>
+  <path d="M46 404V168A104 104 0 0 1 254 168V404Z" fill="none" stroke="${g}" stroke-width="3"/><path d="M56 396V170A94 94 0 0 1 244 170V396Z" fill="none" stroke="${g}" stroke-width="1" opacity=".6"/>`}
+  ${ART[id]?``:''}
+  <path d="M28 414h244l-10 18 10 18H28l10-18z" fill="${pal[1]}" stroke="${g}" stroke-width="1.6"/>
+  <text x="150" y="433" text-anchor="middle" dominant-baseline="central" font-family="'Dela Gothic One',sans-serif" font-size="${nmSize}" fill="#fbf1d8">${r.n}</text>
+  <text x="150" y="472" text-anchor="middle" font-family="'Zen Kaku Gothic New',sans-serif" font-size="12" fill="${g}" letter-spacing="3">${FN[f]}</text></svg>`;
+}
+function backSVG(){const u=++CID,g='#e2c070';
+  return `<svg viewBox="0 0 300 500" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="bp${u}" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M15 3l3 12-3 12-3-12z" fill="${g}" opacity=".25"/></pattern></defs>
+  <rect x="3" y="3" width="294" height="494" rx="18" fill="#1a1430" stroke="${g}" stroke-width="4"/><rect x="15" y="15" width="270" height="470" rx="10" fill="url(#bp${u})" stroke="${g}" stroke-width="1.4"/>
+  <circle cx="150" cy="250" r="78" fill="#1a1430" stroke="${g}" stroke-width="3"/><circle cx="150" cy="250" r="46" fill="${g}"/><circle cx="168" cy="238" r="42" fill="#1a1430"/>
+  <text x="150" y="380" text-anchor="middle" font-family="Georgia,serif" font-size="20" fill="${g}" letter-spacing="6">JINRO</text></svg>`}
+
+/* --- 配役の演出 --- */
+function revealCheck(){
+  const st=S.st,me=PJ(S.priv&&S.priv.j);
+  if(!st||st.phase==='lobby'||!me||U.rev)return;
+  const k='jo_rev_'+S.code+'_'+st.gid;if(LS.get(k,false))return;
+  LS.set(k,true);revSpin(me.role,st.comp);
+}
+function revSpin(roleId,comp){
+  const pool=comp?IDS.filter(id=>comp[id]):IDS;
+  U.rev={role:roleId,pool,stopping:false};
+  $('#rev').innerHTML=`<div class="rv"><p class="rvt">あなたの運命のカード</p><div class="tc spin" id="tc">${backSVG()}</div><button class="btn big" data-a="revTap" id="rvb" style="max-width:320px">タップしてめくる</button><p class="mute" id="rvh">周りの人に見られないように</p></div>`;
+  let i=0;U.rev.iv=setInterval(()=>{const tc=$('#tc');if(!tc)return;tc.innerHTML=i++%3===2?backSVG():cardSVG(pick(pool))},90);
+}
+function revStop(){
+  const v=U.rev;if(!v||v.stopping)return;v.stopping=true;clearInterval(v.iv);const b=$('#rvb');if(b)b.disabled=true;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return revFinal(v.role);
+  const steps=[100,120,150,190,240,300,380,470];let k=0;
+  const next=()=>{const tc=$('#tc');if(!tc)return;if(k>=steps.length)return revFinal(v.role);tc.innerHTML=cardSVG(pick(v.pool));setTimeout(next,steps[k++])};next();
+}
+function revFinal(roleId,again,view){
+  const r=R[roleId];if(again){U.rev={role:roleId}}
+  $('#rev').innerHTML=`<div class="rv" ${view?'data-a="revClose"':''}><p class="rvt">${view?esc(FN[r.f]):again?'あなたの役職':'あなたの役職は…'}</p><div class="tc final f-${r.f}g" id="tc">${cardSVG(roleId)}</div><p class="rvd">${esc(r.d)}</p><button class="btn big" data-a="revClose" style="max-width:320px">${view?'閉じる':'確認した（閉じる）'}</button></div>`;
+  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+}
+
+/* ===================== 推理メモ ===================== */
+let MEMO=null,MEMOK=null;
+function memo(){const k='jo_memo_'+S.code+'_'+((S.st&&S.st.gid)||0);if(MEMOK!==k){MEMOK=k;MEMO=Object.assign({p:{},res:[],note:''},LS.get(k,{}))}return MEMO}
+function memoSave(){LS.set(MEMOK,MEMO)}
+const MARKS=[['白確','v'],['黒確','w'],['グレー',''],['怪しい','w'],['信用','v']];
+const COMMON=['seer','medium','knight','twin','hunter','villager'];
+function memoOverlay(o,force){
+  const ae=document.activeElement;
+  if(!force&&ae&&o.contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
+  const st=S.st||{},ps=st.players||[],M=memo(),me=PJ(S.priv&&S.priv.j),tab=U.mtab||'p';
+  if(!U.rf)U.rf={k:'占い',b:null,t:null,d:null};
+  const coRoles=st.comp?IDS.filter(id=>st.comp[id]):COMMON;
+  const rn=id=>R[id]?R[id].n:id;
+  const got=s=>M.res.filter(r=>r.t===s);
+  const grey=ps.filter(p=>p.alive&&!(M.p[p.s]&&M.p[p.s].co&&M.p[p.s].co!=='villager')&&!['白確','黒確'].includes((M.p[p.s]||{}).mk)&&!got(p.s).length&&!(me&&me.s===p.s));
+  const nameOf=s=>(ps[s]||{}).name||'?';
+  let body='';
+  if(tab==='p'){
+    body=`<div class="card" style="margin-top:0"><b>グレー（COなし・結果なし・未確定）</b><div class="plist" style="margin-top:6px">${grey.length?grey.map(p=>`<span>${esc(p.name)}</span>`).join(''):'<span class="mute">なし</span>'}</div></div>`+
+    ps.map(p=>{const r=M.p[p.s]||{},rs=got(p.s),w=rs.filter(x=>x.r==='○').length,b=rs.filter(x=>x.r==='●').length;
+      return `<div class="mrow${p.alive?'':' dead'}"><div class="mh">${av(p.u,p.name)}<b>${esc(p.name)}${me&&me.s===p.s?'（自分）':''}</b>
+      ${p.alive?'':`<span class="tg w">${p.dd}日目 ${esc(p.dk||'死亡')}${p.role?'・'+rn(p.role):''}</span>`}
+      ${r.co?`<span class="tg">${r.co==='villager'?'村人CO':rn(r.co)+'CO'}</span>`:''}${w?`<span class="tg v">○${w>1?'×'+w:''}</span>`:''}${b?`<span class="tg w">●${b>1?'×'+b:''}</span>`:''}</div>
+      <div class="mk">${MARKS.map(([m,c])=>`<button class="mc${r.mk===m?' on '+c:''}" data-a="mk" data-v="${p.s}:${m}">${m}</button>`).join('')}</div>
+      <div class="row"><select class="sel" data-m="co:${p.s}" aria-label="${esc(p.name)}のCO"><option value="">COなし</option>${coRoles.map(id=>`<option value="${id}" ${r.co===id?'selected':''}>${id==='villager'?'村人CO':rn(id)+'CO'}</option>`).join('')}</select>
+      <input class="sel" data-m="tx:${p.s}" value="${esc(r.tx||'')}" placeholder="ひとことメモ" maxlength="60" aria-label="${esc(p.name)}のメモ"></div></div>`}).join('');
+  }else if(tab==='r'){
+    const f=U.rf,opt=(v)=>ps.map(p=>`<option value="${p.s}" ${String(v)===String(p.s)?'selected':''}>${esc(p.name)}</option>`).join('');
+    const days=Array.from({length:Math.max(1,st.d||1)},(_,i)=>i+1);
+    const kinds=['占い','霊媒','護衛','調査','その他'];
+    const groups={};M.res.forEach((r,i)=>{const g=r.b+'|'+r.k;(groups[g]=groups[g]||[]).push([r,i])});
+    body=`<div class="card" style="margin-top:0"><b>結果を記録</b>
+    <div class="mk" style="margin:8px 0">${kinds.map(k=>`<button class="mc${f.k===k?' on':''}" data-a="rKind" data-v="${k}">${k}</button>`).join('')}</div>
+    <div class="row"><select class="sel" data-m="rf:b"><option value="">誰が</option>${opt(f.b)}</select><span class="mute">が</span><select class="sel" data-m="rf:t"><option value="">誰を</option>${opt(f.t)}</select></div>
+    <div class="row" style="margin-top:6px"><select class="sel" data-m="rf:d" style="flex:0 0 34%">${days.map(d=>`<option value="${d}" ${String(f.d||st.d||1)===String(d)?'selected':''}>${d}日目</option>`).join('')}</select>
+    <button class="btn sub" style="margin:0" data-a="rAdd" data-v="○" ${f.b!=null&&f.t!=null&&f.b!==''&&f.t!==''?'':'disabled'}>○ 白</button><button class="btn" style="margin:0;background:var(--w);color:#fff" data-a="rAdd" data-v="●" ${f.b!=null&&f.t!=null&&f.b!==''&&f.t!==''?'':'disabled'}>● 黒</button></div></div>
+    ${Object.keys(groups).length?Object.values(groups).map(g=>`<div class="card"><b>${esc(nameOf(g[0][0].b))}の${esc(g[0][0].k)}</b>${(M.p[g[0][0].b]||{}).co?`<span class="tg">${esc(rn(M.p[g[0][0].b].co))}CO</span>`:''}
+      ${g.sort((a,b)=>a[0].d-b[0].d).map(([r,i])=>`<div class="rr"><span>${r.d}日目</span><b>${esc(nameOf(r.t))}</b><span class="${r.r==='●'?'c-w':'c-v'}" style="font-weight:700">${r.r==='●'?'● 黒':'○ 白'}</span><button class="mini" style="min-height:32px" data-a="rDel" data-v="${i}" aria-label="削除">×</button></div>`).join('')}</div>`).join(''):'<p class="mute">占い師などのCOを聞いたら、ここに結果を記録していきましょう。</p>'}`;
+  }else{
+    const hs=st.hist||[];
+    body=`<div class="card" style="margin-top:0"><b>経過（自動で記録）</b>${hs.length?hs.map(h=>`<div class="rr" style="grid-template-columns:auto auto 1fr"><span class="mute">${h.d}日目</span><b>${esc(h.k)}</b><span>${esc(h.x)}</span></div>`).join(''):'<p class="mute">まだ何も起きていません</p>'}</div>
+    <div class="card"><b>自由メモ</b><textarea class="sel" data-m="note" rows="8" style="width:100%;margin-top:6px;padding:10px" placeholder="気づいたことを自由に">${esc(M.note||'')}</textarea></div>`;
+  }
+  const sc=o.querySelector('.sheet .mbody');const top=sc?sc.scrollTop:0;
+  o.innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet"><div class="top"><h2>推理メモ</h2><button class="mini" data-a="memoClose">閉じる</button></div>
+  <div class="tabs">${[['p','プレイヤー'],['r','占い・結果'],['h','経過']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-a="mTab" data-v="${k}">${l}</button>`).join('')}</div>
+  <div class="mbody" style="flex:1;overflow:auto">${body}</div><p class="mute" style="margin:6px 0 0">メモはこのスマホの中だけに保存され、他の人には見えません。</p></div></div>`;
+  const nb=o.querySelector('.sheet .mbody');if(nb)nb.scrollTop=top;
+}
+
+/* ===================== 接続・購読 ===================== */
+function clearSubs(){S.unsub.forEach(f=>{try{f()}catch(e){}});S.unsub=[];Object.values(S.chatUnsub).forEach(f=>{try{f()}catch(e){}});S.chatUnsub={};S.chats={}}
+let hostActsSub=null;
+async function enterRoom(code){
+  clearSubs();S.code=code;S.pub=null;S.st=null;S.priv=null;S.players={};S.host=null;G=null;for(const k in HC)delete HC[k];
+  SS.set('jo_room',code);
+  S.unsub.push(Net.on(rp('host'),v=>{const was=S.host;S.host=v;if(v===S.uid&&was!==v)hostInit();render()}));
+  S.unsub.push(Net.on(rp('players'),v=>{S.players=v||{};if(S.code&&S.st&&!S.players[S.uid]&&S.st.phase==='lobby'&&!amHost()){U.err='部屋から外されました';leave();return}if(amHost())lobbyPub();render()}));
+  S.unsub.push(Net.on(rp('pub'),v=>{S.pub=v;S.st=PJ(v&&v.j);render()}));
+  S.unsub.push(Net.on(rp('priv/'+S.uid),v=>{S.priv=v;syncChats();render()}));
+  render();
+}
+function syncChats(){
+  const me=PJ(S.priv&&S.priv.j),want=(me&&me.chans)||[];
+  Object.keys(S.chatUnsub).forEach(c=>{if(!want.includes(c)){S.chatUnsub[c]();delete S.chatUnsub[c]}});
+  want.forEach(c=>{if(!S.chatUnsub[c])S.chatUnsub[c]=Net.on(rp('chat/'+c),v=>{S.chats[c]=Object.values(v||{}).sort((a,b)=>a.t-b.t);render()})});
+}
+async function hostInit(){
+  const st=await Net.get(rp('state'));
+  if(st&&st.j){G=PJ(st.j)}
+  if(hostActsSub)hostActsSub();
+  hostActsSub=Net.on(rp('acts'),v=>{try{onActs(v)}catch(e){console.error(e)}});
+  S.unsub.push(()=>{if(hostActsSub){hostActsSub();hostActsSub=null}});
+  if(G)publish();else lobbyPub();
+}
+function lobbyPub(){if(!amHost()||G)return;hwrite('pub',{j:J({phase:'lobby',counts:U.counts})})}
+function leave(){
+  const code=S.code;
+  if(code&&S.st&&S.st.phase==='lobby'&&!amHost())Net.set(rp('players/'+S.uid),null);
+  clearSubs();S.code=null;S.pub=null;S.st=null;S.priv=null;G=null;SS.del('jo_room');U.menu=false;U.chat=false;U.quitAsk=false;render();
+}
+
+/* ===================== 操作 ===================== */
+const ACT={
+  async create(){
+    U.name=($('#nm').value||'').trim();if(!U.name){U.err='名前を入れてください';return render()}LS.set('jo_name',U.name);
+    U.err='';for(let i=0;i<20;i++){const c=String(1000+Math.random()*9000|0);if(await Net.get(`rooms/${c}/host`))continue;
+      try{await Net.set(`rooms/${c}/host`,S.uid)}catch(e){continue}
+      await Net.set(`rooms/${c}/players/${S.uid}`,pdata());return enterRoom(c)}
+    U.err='部屋を作れませんでした。もう一度お試しください';render();
+  },
+  async join(){
+    U.name=($('#nm').value||'').trim();const c=($('#cd').value||'').trim();
+    if(!U.name){U.err='名前を入れてください';return render()}if(!/^\d{4}$/.test(c)){U.err='部屋コードは4桁の数字です';return render()}
+    LS.set('jo_name',U.name);
+    const h=await Net.get(`rooms/${c}/host`);if(!h){U.err='その部屋は見つかりません';return render()}
+    const pub=await Net.get(`rooms/${c}/pub`);const st=PJ(pub&&pub.j);
+    const mine=await Net.get(`rooms/${c}/players/${S.uid}`);
+    if(st&&st.phase!=='lobby'&&!mine){U.err='その部屋はゲーム中です（観戦として入ります）'}else U.err='';
+    if(!mine&&(!st||st.phase==='lobby'))await Net.set(`rooms/${c}/players/${S.uid}`,pdata());
+    enterRoom(c);
+  },
+  kick:v=>Net.set(rp('players/'+v),null),
+  tab:v=>{U.tab=v;render()},
+  preset:v=>{const p=PRESETS[+v],n=plist().length;U.counts=Object.assign({},p.r);if(n>p.n)U.counts.villager=(U.counts.villager||0)+n-p.n;saveCfg()},
+  cnt:v=>{const[id,d]=v.split(':');U.counts[id]=Math.max(0,(U.counts[id]||0)+ +d);saveCfg()},
+  clear:()=>{U.counts={};saveCfg()},
+  lvl:v=>{U.level=v;render()},
+  gen:()=>{U.counts=generate(plist().length,U.level);saveCfg()},
+  cfg:v=>{U.cfg[v]=!U.cfg[v];saveCfg()},
+  talk:v=>{U.cfg.talk=Math.min(900,Math.max(30,U.cfg.talk+ +v));saveCfg()},
+  start:()=>{const ps=plist();if(validate(ps.length))return;Net.set(rp('acts'),null);hostStart(ps)},
+  opt:v=>{U.opt=v;U.sel=[];render()},
+  sel:v=>{const me=PJ(S.priv.j),sp=me.spec,n=sp.opts?sp.by[U.opt].n:sp.n,s=+v,i=U.sel.indexOf(s);if(i>=0)U.sel.splice(i,1);else{U.sel.push(s);while(U.sel.length>n)U.sel.shift()}render()},
+  submit:()=>{const me=PJ(S.priv.j);U.edit=false;Net.set(rp('acts/'+S.uid),{j:J({k:me.spec.k,sel:U.sel,opt:U.opt})})},
+  edit:()=>{U.edit=true;U.sel=[];render()},
+  hNext:()=>G&&hostAnnNext(),
+  hVote:()=>G&&startVote(),
+  forceAsk:()=>{U.forceAsk=true;render()},forceNo:()=>{U.forceAsk=false;render()},
+  force:()=>{U.forceAsk=false;if(G&&G.kind)finishPhase()},
+  tPause:()=>{const t=G.timer;if(!t)return;if(t.paused){t.end=Date.now()+t.left*1000;t.paused=false}else{t.left=Math.max(0,Math.round((t.end-Date.now())/1000));t.paused=true}publish()},
+  tAdj:v=>{const t=G.timer;if(!t)return;if(t.paused)t.left=Math.max(0,t.left+ +v);else t.end=Math.max(Date.now(),t.end+(+v)*1000);publish()},
+  again:()=>{G=null;for(const k in HC)delete HC[k];Net.set(rp('state'),null);Net.set(rp('acts'),null);Net.set(rp('chat'),null);Net.set(rp('chan'),null);
+    Object.keys(S.players).forEach(u=>Net.set(rp('priv/'+u),null));lobbyPub()},
+  dexF:v=>{U.dexF=v;render()},dexCard:v=>{if(R[v])revFinal(v,true,1)},
+  revTap:()=>revStop(),revClose:()=>{$('#rev').innerHTML='';U.rev=null},revShow:()=>{const me=PJ(S.priv&&S.priv.j);if(me)revFinal(me.role,true)},
+  memo:()=>{U.memo=true;U.chat=false;renderOverlay(true)},memoClose:()=>{U.memo=false;render()},
+  mTab:v=>{U.mtab=v;renderOverlay(true)},
+  mk:v=>{const[s,m]=v.split(':'),M=memo(),r=M.p[s]=M.p[s]||{};r.mk=r.mk===m?'':m;memoSave();renderOverlay(true)},
+  rKind:v=>{U.rf.k=v;renderOverlay(true)},
+  rAdd:v=>{const f=U.rf;if(f.b==null||f.t==null||f.b===''||f.t===''||f.b===f.t)return;const M=memo();M.res.push({k:f.k,b:+f.b,t:+f.t,r:v,d:+f.d||(S.st&&S.st.d)||1});memoSave();renderOverlay(true)},
+  rDel:v=>{const M=memo();M.res.splice(+v,1);memoSave();renderOverlay(true)},
+  menu:()=>{U.menu=true;U.quitAsk=false;renderOverlay()},menuClose:()=>{U.menu=false;renderOverlay()},
+  quit:()=>{U.quitAsk=true;renderOverlay()},quitNo:()=>{U.quitAsk=false;renderOverlay()},
+  leave:()=>leave(),
+  chat:()=>{U.chat=true;U.memo=false;renderOverlay()},chatClose:()=>{U.chat=false;render()},chTab:v=>{U.ch=v;renderOverlay()},
+  ovClose:(v,el,e)=>{if(e.target===el){U.menu=false;U.chat=false;U.memo=false;render()}},
+  roleTg:()=>{const d=document.querySelector('details[open] [data-a=roleTg]');U.showRole=!d;render()},
+  dexOpen:()=>{U.menu=false;U.dex=true;render()},dexClose:()=>{U.dex=false;render()}
+};
+function saveCfg(){LS.set('jo_counts',U.counts);LS.set('jo_cfg',U.cfg);lobbyPub();render()}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const a=el.dataset.a;if(a==='roleTg')e.preventDefault();if(ACT[a])ACT[a](el.dataset.v,el,e)});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.f==='img'){const f=e.target.files&&e.target.files[0];if(f)loadImg(f);return}});
+document.addEventListener('change',e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;const M=memo(),[k,s]=m.split(':');
+  if(k==='co'){(M.p[s]=M.p[s]||{}).co=e.target.value;memoSave();renderOverlay(true)}
+  else if(k==='rf'){U.rf[s]=e.target.value;renderOverlay(true)}});
+document.addEventListener('input',e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;const M=memo(),[k,s]=m.split(':');
+  if(k==='tx'){(M.p[s]=M.p[s]||{}).tx=e.target.value;memoSave()}else if(k==='note'){M.note=e.target.value;memoSave()}});
+document.addEventListener('submit',e=>{if(e.target.dataset.f==='chatForm'){e.preventDefault();const i=$('#ci'),x=i.value.trim();if(!x)return;i.value='';
+  const me=PJ(S.priv.j);const myName=((S.st&&S.st.players||[]).find(p=>p.u===S.uid)||{}).name||U.name;
+  Net.push(rp('chat/'+U.ch),{u:S.uid,n:myName,x:x.slice(0,200),t:Date.now()}).catch(err=>console.warn(err))}});
+setInterval(()=>{const e=$('#tm');if(!e)return;const st=S.st;const t=st&&st.timer;if(!t)return;const s=t.paused?t.left:Math.max(0,Math.round((t.end-Date.now())/1000));e.textContent=fmt(s);e.classList.toggle('end',s<=0);if(s===0&&!e.dataset.v){e.dataset.v=1;try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(x){}}},500);
+
+(async()=>{
+  loadArt();render();
+  if(!configured())return;
+  try{Net=MOCK?MockNet():await FireNet();S.uid=Net.uid}catch(e){$('#app').innerHTML=`<div class="card err">接続できませんでした：${esc(e.message||e)}<br>Firebaseの設定と、匿名ログインが有効になっているか確認してください。</div>`;return}
+  const saved=SS.get('jo_room',null);
+  if(saved){const mine=await Net.get(`rooms/${saved}/players/${S.uid}`);const h=await Net.get(`rooms/${saved}/host`);if(mine||h===S.uid)return enterRoom(saved);SS.del('jo_room')}
+  render();
+})();
+window.__dbg={get G(){return G},S,U};
+</script>
+</body>
+</html>
