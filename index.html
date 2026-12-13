@@ -705,6 +705,10 @@ function rolesHTML(n){
   if(U.tab==='preset'){
     const list=PRESETS.slice().sort((a,b)=>(a.n===n?0:1)-(b.n===n?0:1)||Math.abs(a.n-n)-Math.abs(b.n-n));
     body=`<p class="mute">${n}人に合う部屋が上に出ます。人数が多い場合は村人で埋めます。</p>`+list.map(p=>`<button class="card preset${p.n===n?' fit':''}" data-a="preset" data-v="${PRESETS.indexOf(p)}"><div class="row" style="justify-content:space-between"><span class="nm">${p.name}</span><span class="mute">${p.n}人${p.n===n?'・ぴったり':p.n>n?'・人数不足':''}</span></div><div class="mute">${p.desc}</div>${chipsOf(p.r)}</button>`).join('');
+  }else if(U.tab==='mine'){
+    const mv=LS.get('jo_myvil',[]);
+    body=mv.length?`<p class="mute">保存した配役とルール設定を呼び出せます。このスマホの中だけに保存されます。</p>`+mv.map((v,i)=>{const vn=IDS.reduce((a,id)=>a+(v.r[id]||0),0);return `<div class="card preset${vn===n?' fit':''}"><div class="row" style="justify-content:space-between"><span class="nm">${esc(v.name)}</span><span class="mute">${vn}人${vn===n?'・ぴったり':vn>n?'・人数不足':''}</span></div>${chipsOf(v.r)}
+      ${U.mvDel===i?`<p class="err">「${esc(v.name)}」を削除しますか？</p><div class="row"><button class="btn ghost" style="margin:0" data-a="mvDelNo">やめる</button><button class="btn" style="margin:0;background:var(--w);color:#fff" data-a="mvDelOk" data-v="${i}">削除する</button></div>`:`<div class="row" style="margin-top:8px"><button class="btn ghost" style="margin:0;flex:0 0 30%" data-a="mvDel" data-v="${i}">削除</button><button class="btn" style="margin:0" data-a="mvLoad" data-v="${i}">この村にする</button></div>`}</div>`}).join(''):`<div class="card"><b>保存した村はまだありません</b><p class="mute">「自分で選ぶ」などで配役を決めたら、下の「この配役を保存」を押すと、名前をつけてここに残せます。ルール設定（恋人ランダム・議論時間など）も一緒に保存されます。</p></div>`;
   }else if(U.tab==='custom'){
     body=['v','w','t'].map(f=>`<div class="card"><b class="c-${f}">${FN[f]}</b>${IDS.filter(id=>R[id].f===f).map(id=>`<div class="rl">${gl(id)}<div class="tx"><b>${R[id].n}</b><span>${R[id].d}</span></div><div class="ctr"><button data-a="cnt" data-v="${id}:-1" aria-label="${R[id].n}を減らす">−</button><b>${c[id]||0}</b><button data-a="cnt" data-v="${id}:1" aria-label="${R[id].n}を増やす">＋</button></div></div>`).join('')}</div>`).join('')+`<button class="btn ghost" data-a="clear">すべて0にする</button>`;
   }else{
@@ -712,9 +716,10 @@ function rolesHTML(n){
   }
   return `<div class="sum"><div class="row" style="justify-content:space-between"><b>${tot} / ${n}人</b><span class="mute"><span class="c-v">村${fc.v}</span>・<span class="c-w">狼${fc.w}</span>・<span class="c-t">第三${fc.t}</span></span></div>
   <div class="bar">${['v','w','t'].map(f=>`<i class="f-${f}" style="width:${tot?fc[f]/Math.max(tot,n)*100:0}%"></i>`).join('')}</div>${err?`<p class="err">${err}</p>`:'<p class="mute">準備OK</p>'}</div>
-  <div class="tabs">${[['preset','おすすめ部屋'],['custom','自分で選ぶ'],['random','おまかせ']].map(([k,l])=>`<button class="${U.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</div>${body}
+  <div class="tabs" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['preset','おすすめ'],['custom','自分で選ぶ'],['random','おまかせ'],['mine','保存した村']].map(([k,l])=>`<button class="${U.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</div>${body}
   <div class="card"><b>ルール設定</b>${tog('noFirstKill','初日の夜は襲撃なし','人狼・殺人鬼・毒・放火は2日目の夜から')}${tog('showVotes','誰が誰に投票したか公開','')}${tog('reveal','死亡時に役職を公開','')}${tog('showComp','配役を全員に公開','')}${tog('randLovers','恋人をランダムで1組つくる','役職とは別に、開始時にランダムな2人を恋人にする')}
   <div class="tog"><div><b>議論時間</b><div class="mute">${fmt(U.cfg.talk)}</div></div><div class="ctr"><button data-a="talk" data-v="-30" aria-label="短く">−</button><button data-a="talk" data-v="30" aria-label="長く">＋</button></div></div></div>
+  <div class="card"><b>この村を保存</b><p class="mute">今の配役とルール設定に名前をつけて、「保存した村」からすぐ呼び出せます。</p>${U.mvSaving?`<div class="row" style="margin-top:8px"><input id="mvName" class="inp" maxlength="20" placeholder="村の名前（例：いつもの10人村）" style="flex:1;margin:0"></div><div class="row" style="margin-top:6px"><button class="btn ghost" style="margin:0" data-a="mvNo">やめる</button><button class="btn" style="margin:0" data-a="mvOk">保存する</button></div>${U.mvErr?`<p class="err">${esc(U.mvErr)}</p>`:''}`:`<button class="btn sub" data-a="mvSave" ${tot?'':'disabled'}>この配役を保存</button>`}${U.mvMsg?`<p class="mute" style="color:var(--a)">${esc(U.mvMsg)}</p>`:''}</div>
   <button class="btn big" data-a="start" ${err?'disabled':''}>ゲーム開始</button>`;
 }
 function reclaimHTML(st){
@@ -1161,10 +1166,18 @@ const ACT={
     enterRoom(c);
   },
   kick:v=>Net.set(rp('players/'+v),null),
-  tab:v=>{U.tab=v;render()},
+  tab:v=>{U.tab=v;U.mvMsg='';U.mvDel=null;render()},
   preset:v=>{const p=PRESETS[+v],n=plist().length;U.counts=Object.assign({},p.r);if(n>p.n)U.counts.villager=(U.counts.villager||0)+n-p.n;saveCfg()},
   cnt:v=>{const[id,d]=v.split(':');U.counts[id]=Math.max(0,(U.counts[id]||0)+ +d);saveCfg()},
   clear:()=>{U.counts={};saveCfg()},
+  mvSave:()=>{U.mvSaving=true;U.mvErr='';U.mvMsg='';render();setTimeout(()=>{const i=$('#mvName');if(i)i.focus()},50)},
+  mvNo:()=>{U.mvSaving=false;U.mvErr='';render()},
+  mvOk:()=>{const nm=(($('#mvName')||{}).value||'').trim();if(!nm){U.mvErr='名前を入れてください';return render()}
+    const mv=LS.get('jo_myvil',[]),r={};IDS.forEach(id=>{if(U.counts[id])r[id]=U.counts[id]});const v={name:nm.slice(0,20),r,cfg:Object.assign({},U.cfg)};
+    const i=mv.findIndex(x=>x.name===v.name);if(i>=0)mv[i]=v;else mv.unshift(v);LS.set('jo_myvil',mv.slice(0,30));U.mvSaving=false;U.mvErr='';U.mvMsg=`「${v.name}」を保存しました${i>=0?'（上書き）':''}`;U.tab='mine';render()},
+  mvLoad:v=>{const x=LS.get('jo_myvil',[])[+v];if(!x)return;U.counts=Object.assign({},x.r);if(x.cfg)U.cfg=Object.assign({},DEF_CFG,x.cfg);U.mvMsg=`「${x.name}」を呼び出しました`;saveCfg()},
+  mvDel:v=>{U.mvDel=+v;render()},mvDelNo:()=>{U.mvDel=null;render()},
+  mvDelOk:v=>{const mv=LS.get('jo_myvil',[]);mv.splice(+v,1);LS.set('jo_myvil',mv);U.mvDel=null;U.mvMsg='';render()},
   lvl:v=>{U.level=v;render()},
   gen:()=>{U.counts=generate(plist().length,U.level);saveCfg()},
   cfg:v=>{U.cfg[v]=!U.cfg[v];saveCfg()},
