@@ -265,7 +265,7 @@ const PRESETS=[
 ['恋に落ちた村','キューピッドが結んだ恋が勝敗を変える',{cupid:1,wolf:2,madman:1,seer:1,medium:1,knight:1,villager:3}],
 ['殺人鬼の夜','人狼と殺人鬼、夜の殺し屋が2組',{killer:1,wolf:2,madman:1,seer:1,witch:1,doctor:1,villager:3}],
 ['探偵事務所','情報役職が多めの頭脳戦',{detective:1,watcher:1,eavesdrop:1,wolf:2,fanatic:1,seer:1,medium:1,knight:1,coroner:1}],
-['賣けの夜','賣博師と天邪鬼が勝ち馬を読み合う',{gambler:1,amanojaku:1,wolf:2,madman:1,seer:1,medium:1,knight:1,villager:3}],
+['賭けの夜','賭博師と天邪鬼が勝ち馬を読み合う',{gambler:1,amanojaku:1,wolf:2,madman:1,seer:1,medium:1,knight:1,villager:3}],
 ['教団に呑まれる村','気づけば隣人が信者に',{cult:1,wolf:2,madman:1,seer:1,medium:1,knight:1,villager:4}],
 ['幻と扇動','人狼の手下が情報と投票を狂わせる',{wolf:2,illusion:1,agitator:1,seer:1,sage:1,medium:1,knight:1,silencer:1,villager:2}],
 ['欲望の村','身代わり・遺産相続人・詐欺師・野次馬・一目惚れ',{crush:1,scapegoat:1,heir:1,swindler:1,gawker:1,wolf:2,madman:1,seer:1,medium:1,knight:1,villager:2}],
@@ -667,7 +667,9 @@ function render(){
     if(st.phase==='lobby')h=lobbyHTML(st);else h=gameHTML(st);
   }
   avStyles();
+  const ae=document.activeElement,fid=ae&&ae.id&&$('#app').contains(ae)?ae.id:null,fv=fid?ae.value:null,fs=fid?ae.selectionStart:null;
   $('#app').innerHTML=h;
+  if(fid){const n=$('#'+fid);if(n){n.value=fv;n.focus();try{n.setSelectionRange(fs,fs)}catch(e){}}}
   revealCheck();
   renderOverlay();
 }
@@ -715,13 +717,24 @@ function rolesHTML(n){
   <div class="tog"><div><b>議論時間</b><div class="mute">${fmt(U.cfg.talk)}</div></div><div class="ctr"><button data-a="talk" data-v="-30" aria-label="短く">−</button><button data-a="talk" data-v="30" aria-label="長く">＋</button></div></div></div>
   <button class="btn big" data-a="start" ${err?'disabled':''}>ゲーム開始</button>`;
 }
+function reclaimHTML(st){
+  if(amHost())return '';
+  if(U.reqSent)return `<div class="card"><b>席に戻るリクエストを送りました</b><p class="mute">「${esc(U.reqSent)}」の席に戻れるよう、ホストに許可をお願いしています。ホストの画面で「許可」が押されると、自動でゲームに戻ります。</p><button class="btn ghost" data-a="reqCancel">取り消す</button></div>`;
+  const ps=st.players||[];
+  return `<div class="card"><b>途中から戻る</b><p class="mute">別のスマホやブラウザから入り直した人は、自分の席を選んでください。ホストが許可すると、役職もチャットもそのまま続きから遊べます。</p>
+  <div class="grid">${ps.map(p=>`<button class="pk" data-a="reqSeat" data-v="${esc(p.u)}">${av(p.u,p.name)}<span>${esc(p.name)}</span></button>`).join('')}</div>
+  <details style="margin-top:10px" ${U.hkErr||U.hkOpen?'open':''}><summary class="mute" data-a="hkOpen">ホストのスマホが使えなくなったとき</summary><p class="mute">ホストのメニューに出ている「ホスト引き継ぎコード」（6桁）を入れると、この端末がホストになり、ゲームを続けられます。元のホストの席もこの端末に移ります。</p>
+  <div class="row"><input id="hk" class="inp" inputmode="numeric" maxlength="6" placeholder="6桁のコード" style="flex:1;margin:0"><button class="btn" style="margin:0;flex:0 0 40%" data-a="takeHost">引き継ぐ</button></div>${U.hkErr?`<p class="err">${esc(U.hkErr)}</p>`:''}</details>
+  <p class="mute" style="margin-top:8px">観戦だけする場合は、このままで大丈夫です。</p></div>`;
+}
 function gameHTML(st){
   const me=PJ(S.priv&&S.priv.j),host=amHost();
   const label={night:`${st.night}日目の夜`,day:`${st.d}日目の昼`,vote:`${st.d}日目の投票`,hunter:'ハンター',over:'決着',ann:st.d===0?'配役':st.ann&&/夜/.test(st.ann.title)?st.ann.title:`${st.d}日目`}[st.phase]||'';
   const unread=me?(me.chans||[]).reduce((a,c)=>a+Math.max(0,(S.chats[c]||[]).length-(U.seen[S.code+c]||0)),0):0;
   let h=`<div class="top"><span class="tag">${esc(label)}</span><div class="row">${me&&(me.chans||[]).length?`<button class="mini" data-a="chat">チャット${unread?`<span class="badge">${unread}</span>`:''}</button>`:''}<button class="mini" data-a="memo">メモ</button><button class="mini" data-a="menu">メニュー</button></div></div>`;
   if(st.phase==='over')return h+overHTML(st.over);
-  if(!me)return h+`<div class="card"><p>この部屋のゲームはすでに始まっています。観戦のみできます。</p></div>`+phaseHTML(st,null)+hostBar(st);
+  if(!me)return h+reclaimHTML(st)+phaseHTML(st,null)+hostBar(st);
+  U.reqSent=null;
   const r=R[me.role];
   h+=`<details class="card" ${U.showRole||st.phase==='ann'&&st.d===0&&U.showRole!==false?'open':''}><summary data-a="roleTg">${gl(me.role)}&nbsp; あなたの役職（タップで開閉）</summary><div class="rolecard"><div class="tcs" data-a="revShow" role="button" aria-label="カードを大きく見る">${cardSVG(me.role)}</div><div class="disp">${r.n}</div><div class="c-${r.f}" style="font-weight:700">${esc(me.team)}</div><p class="mute" style="text-align:left">${r.d}</p>${(me.knows||[]).map(l=>`<p style="text-align:left;font-weight:700">${esc(l)}</p>`).join('')}</div></details>`;
   if(!me.alive)h+=`<div class="msg">あなたは死亡しました。霊界チャットで観戦できます。生きている人に情報を伝えないでください。</div>`;
@@ -763,13 +776,19 @@ function overHTML(o){
   <details class="card"><summary>ゲームの記録</summary><div class="log">${o.log.map(esc).join('<br>')}</div></details>
   ${amHost()?'<button class="btn big" data-a="again">同じ部屋でもう一度</button>':'<p class="mute" style="text-align:center">ホストが次のゲームを準備できます</p>'}<button class="btn ghost" data-a="leave">退室する</button>`;
 }
+function reqBar(){
+  const q=Object.entries(S.reqs||{});if(!q.length||!G)return '';
+  return q.map(([u,x])=>{const p=G.ps.find(p=>p.uid===x.seat);if(!p)return '';
+    return `<div class="card" style="border-color:var(--a)"><b>席に戻りたい人がいます</b><p class="mute">新しい端末の「${esc(x.name||'名前なし')}」さんが、<b>${esc(p.name)}</b> の席に戻りたいと言っています。本人で間違いなければ許可してください。</p><div class="row"><button class="btn ghost" style="margin:0" data-a="reqNo" data-v="${esc(u)}">断る</button><button class="btn" style="margin:0" data-a="reqOk" data-v="${esc(u)}">許可する</button></div></div>`}).join('');
+}
 function hostBar(st){
-  if(!amHost()||st.phase==='over')return '';
+  if(!amHost())return '';
+  if(st.phase==='over')return reqBar();
   let b='';
   if(st.phase==='ann')b=`<button class="btn" data-a="hNext">${st.ann.next==='night'?'夜をはじめる':st.ann.next==='runoff'?'決選投票をはじめる':'次へ'}</button>`;
   else if(st.phase==='day')b=`<div class="row"><button class="btn sub" data-a="tAdj" data-v="-30">−30秒</button><button class="btn sub" data-a="tPause">${st.timer&&st.timer.paused?'再開':'一時停止'}</button><button class="btn sub" data-a="tAdj" data-v="30">＋30秒</button></div><button class="btn" data-a="hVote">投票をはじめる</button>`;
   else if(st.prog)b=U.forceAsk?`<div class="row"><button class="btn sub" data-a="forceNo">待つ</button><button class="btn" data-a="force">進める</button></div>`:`<button class="btn sub" data-a="forceAsk">未完了の人を待たずに進める</button>`;
-  return `<div class="hostbar"><div class="in"><small>ホスト操作</small>${b}</div></div>`;
+  return reqBar()+`<div class="hostbar"><div class="in"><small>ホスト操作</small>${b}</div></div>`;
 }
 function dexHTML(){
   const f=U.dexF||'all',list=IDS.filter(id=>f==='all'||R[id].f===f);
@@ -784,7 +803,7 @@ function renderOverlay(force){
   if(U.menu){
     const st=S.st||{};
     o.innerHTML=`<div class="ov" data-a="ovClose"><div class="sheet" style="height:auto;max-height:85vh"><div class="top"><h2>メニュー</h2><button class="mini" data-a="menuClose">閉じる</button></div>
-    <p class="mute">部屋コード ${esc(S.code)}</p>${st.comp?`<div class="card"><b>この村の配役</b><p class="mute" style="margin:2px 0 8px">タップすると詳しい説明が見られます</p><div class="cgrid">${IDS.filter(id=>st.comp[id]).map(id=>`<button class="gc cg" data-a="dexCard" data-v="${id}">${cardSVG(id)}${st.comp[id]>1?`<span class="cnt">×${st.comp[id]}</span>`:''}</button>`).join('')}</div></div>`:''}${st.rl?`<div class="card"><b>💞 恋人ランダム：あり</b><p class="mute">開始時に誰か2人が恋人になっています。2人とも生き残ると恋人の勝ち。片方が死ぬともう片方も後を追います。</p></div>`:''}
+    <p class="mute">部屋コード ${esc(S.code)}</p>${amHost()&&S.hkey?`<div class="card"><b>ホスト引き継ぎコード：<span style="font-size:20px;letter-spacing:.15em">${esc(S.hkey)}</span></b><p class="mute">このスマホが電池切れや故障で使えなくなったら、別の端末で部屋コードを入れて参加し、このコードを入れるとホストを引き継げます。ほかの人には見せないでください（スクショしておくと安心です）。</p></div>`:''}${st.comp?`<div class="card"><b>この村の配役</b><p class="mute" style="margin:2px 0 8px">タップすると詳しい説明が見られます</p><div class="cgrid">${IDS.filter(id=>st.comp[id]).map(id=>`<button class="gc cg" data-a="dexCard" data-v="${id}">${cardSVG(id)}${st.comp[id]>1?`<span class="cnt">×${st.comp[id]}</span>`:''}</button>`).join('')}</div></div>`:''}${st.rl?`<div class="card"><b>💞 恋人ランダム：あり</b><p class="mute">開始時に誰か2人が恋人になっています。2人とも生き残ると恋人の勝ち。片方が死ぬともう片方も後を追います。</p></div>`:''}
     <button class="btn sub" data-a="dexOpen">役職図鑑</button>
     ${U.quitAsk?`<p class="err">この端末を部屋から外しますか？${amHost()?'（ホストが抜けるとゲームは止まります）':''}</p><div class="row"><button class="btn ghost" data-a="quitNo">やめる</button><button class="btn" data-a="leave">退室する</button></div>`:'<button class="btn ghost" data-a="quit">退室する</button>'}</div></div>`;
     return;
@@ -1084,7 +1103,7 @@ let hostActsSub=null;
 async function enterRoom(code){
   clearSubs();S.code=code;S.pub=null;S.st=null;S.priv=null;S.players={};S.host=null;G=null;for(const k in HC)delete HC[k];
   SS.set('jo_room',code);
-  S.unsub.push(Net.on(rp('host'),v=>{const was=S.host;S.host=v;if(v===S.uid&&was!==v)hostInit();render()}));
+  S.unsub.push(Net.on(rp('host'),v=>{const was=S.host;S.host=v;if(v===S.uid&&was!==v)hostInit();if(was===S.uid&&v!==S.uid){G=null;if(hostActsSub){hostActsSub();hostActsSub=null}}render()}));
   S.unsub.push(Net.on(rp('players'),v=>{S.players=v||{};if(S.code&&S.st&&!S.players[S.uid]&&S.st.phase==='lobby'&&!amHost()){U.err='部屋から外されました';leave();return}if(amHost())lobbyPub();render()}));
   S.unsub.push(Net.on(rp('pub'),v=>{S.pub=v;S.st=PJ(v&&v.j);render()}));
   S.unsub.push(Net.on(rp('priv/'+S.uid),v=>{S.priv=v;syncChats();render()}));
@@ -1098,10 +1117,21 @@ function syncChats(){
 async function hostInit(){
   const st=await Net.get(rp('state'));
   if(st&&st.j){G=PJ(st.j)}
+  S.hkey=await Net.get(rp('hkey'));if(!S.hkey){S.hkey=String(100000+Math.random()*900000|0);await Net.set(rp('hkey'),S.hkey)}
+  if(S.takeFrom){const old=S.takeFrom;S.takeFrom=null;await moveSeat(old,S.uid)}
+  S.unsub.push(Net.on(rp('req'),v=>{S.reqs=v||{};render()}));
   if(hostActsSub)hostActsSub();
   hostActsSub=Net.on(rp('acts'),v=>{try{onActs(v)}catch(e){console.error(e)}});
   S.unsub.push(()=>{if(hostActsSub){hostActsSub();hostActsSub=null}});
   if(G)publish();else lobbyPub();
+}
+async function moveSeat(oldU,newU){
+  if(oldU===newU)return;
+  const pd=await Net.get(rp('players/'+oldU));const mine=await Net.get(rp('players/'+newU));
+  await Net.set(rp('players/'+newU),Object.assign({},pd||{},{name:(pd&&pd.name)||(mine&&mine.name)||'プレイヤー'}));
+  if(pd)await Net.set(rp('players/'+oldU),null);
+  if(G){const p=G.ps.find(x=>x.uid===oldU);if(p)p.uid=newU;
+    Net.set(rp('priv/'+oldU),null);delete HC['priv/'+oldU];Net.set(rp('acts/'+oldU),null);publish()}
 }
 function lobbyPub(){if(!amHost()||G)return;hwrite('pub',{j:J({phase:'lobby',counts:U.counts})})}
 function leave(){
@@ -1126,7 +1156,7 @@ const ACT={
     const h=await Net.get(`rooms/${c}/host`);if(!h){U.err='その部屋は見つかりません';return render()}
     const pub=await Net.get(`rooms/${c}/pub`);const st=PJ(pub&&pub.j);
     const mine=await Net.get(`rooms/${c}/players/${S.uid}`);
-    if(st&&st.phase!=='lobby'&&!mine){U.err='その部屋はゲーム中です（観戦として入ります）'}else U.err='';
+    U.err='';U.hkErr='';
     if(!mine&&(!st||st.phase==='lobby'))await Net.set(`rooms/${c}/players/${S.uid}`,pdata());
     enterRoom(c);
   },
@@ -1160,6 +1190,15 @@ const ACT={
   rKind:v=>{U.rf.k=v;renderOverlay(true)},
   rAdd:v=>{const f=U.rf;if(f.b==null||f.t==null||f.b===''||f.t===''||f.b===f.t)return;const M=memo();M.res.push({k:f.k,b:+f.b,t:+f.t,r:v,d:+f.d||(S.st&&S.st.d)||1});memoSave();renderOverlay(true)},
   rDel:v=>{const M=memo();M.res.splice(+v,1);memoSave();renderOverlay(true)},
+  async reqSeat(v){const st=S.st||{};const p=(st.players||[]).find(x=>x.u===v);if(!p)return;U.reqSent=p.name;await Net.set(rp('req/'+S.uid),{seat:v,name:U.name||'',t:Date.now()});render()},
+  async reqCancel(){U.reqSent=null;await Net.set(rp('req/'+S.uid),null);render()},
+  async reqOk(v){const x=(S.reqs||{})[v];if(!x)return;await moveSeat(x.seat,v);await Net.set(rp('req/'+v),null)},
+  async reqNo(v){await Net.set(rp('req/'+v),null)},
+  async takeHost(){const k=($('#hk').value||'').trim();if(!/^\d{6}$/.test(k)){U.hkErr='引き継ぎコードは6桁の数字です';return render()}
+    const old=S.host;if(MOCK&&(await Net.get(rp('hkey')))!==k){U.hkErr='コードが違います';return render()}
+    S.takeFrom=old;try{await Net.set(rp('claim/'+S.uid),k);await Net.set(rp('host'),S.uid)}catch(e){S.takeFrom=null;U.hkErr='コードが違います';return render()}
+    U.hkErr='';},
+  hkOpen:()=>{U.hkOpen=!U.hkOpen},
   menu:()=>{U.menu=true;U.quitAsk=false;renderOverlay()},menuClose:()=>{U.menu=false;renderOverlay()},
   quit:()=>{U.quitAsk=true;renderOverlay()},quitNo:()=>{U.quitAsk=false;renderOverlay()},
   leave:()=>leave(),
