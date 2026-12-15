@@ -216,7 +216,7 @@ role('wolf','人狼','狼','w','wolf','夜に仲間と1人を襲撃する。人�
 role('bigwolf','大狼','大','w','wolf','占われても「人間」と出る人狼。',{pack:1});
 role('cub','子狼','仔','w','wolf','死亡すると、次の夜は人狼が2人襲撃できる。',{pack:1});
 role('cursewolf','呪狼','祟','w','wolf','自分を占った占い師・賢者を呪い殺す人狼。',{pack:1});
-role('wisewolf','智狼','智','w','wolf','襲撃した相手の役職を知ることができる人狼。',{pack:1});
+role('wisewolf','賢狼','慧','w','wolf','襲撃した相手の役職を知ることができる人狼。',{pack:1});
 role('madman','狂人','狂','w','wolf','人間だが人狼陣営。人狼が誰かは知らない。占いでは「人間」。');
 role('fanatic','狂信者','信','w','wolf','人間だが人狼陣営。人狼が誰かを知っている（人狼は知らないし、チャットにも入れない）。');
 role('whisper','囁き狂人','囁','w','wolf','人間だが人狼陣営。人狼チャットに参加して人狼と相談できる。占いでは「人間」。');
@@ -284,7 +284,7 @@ const PRESETS=[
 ['てるてる日和','てるてるを2人吊りの裁判官と取り消しの弁護士が囲む',{jester:1,wolf:2,madman:1,seer:1,medium:1,knight:1,judge:1,lawyer:1,villager:3}],
 ['王道12人村','狼3のシンプルな定番',{wolf:3,madman:1,seer:1,medium:1,knight:1,hunter:1,villager:4}],
 ['コウモリの宵','どちらが勝っても生き残れば勝ちのコウモリ',{bat:1,wolf:2,madman:1,seer:1,sage:1,medium:1,knight:1,twin:2,villager:2}],
-['見張りの塔','夜に動いた人を見張りが暴く。智狼は噛んだ役職を知る',{wolf:2,wisewolf:1,madman:1,watcher:1,seer:1,medium:1,knight:1,elder:1,villager:3}],
+['見張りの塔','夜に動いた人を見張りが暴く。賢狼は噛んだ役職を知る',{wolf:2,wisewolf:1,madman:1,watcher:1,seer:1,medium:1,knight:1,elder:1,villager:3}],
 ['野次馬と詐欺師','票を避けたい詐欺師と、吊りに乗りたい野次馬',{gawker:1,swindler:1,wolf:2,madman:1,seer:1,medium:1,knight:1,doctor:1,villager:3}],
 ['大狼の夜','占っても白い大狼。見習いが占いを継ぐ',{bigwolf:1,wolf:2,fanatic:1,seer:1,apprentice:1,medium:1,knight:1,hunter:1,villager:3}],
 ['口封じの昼','投票を封じる口封じと、票を盛る扇動者',{wolf:2,agitator:1,madman:1,silencer:1,seer:1,medium:1,knight:1,lawyer:1,villager:3}],
@@ -299,7 +299,7 @@ const PRESETS=[
 ['沈黙の法廷','投票を動かす役だらけ。昼の議論が荒れる',{wolf:3,powerful:1,agitator:1,lawyer:1,judge:1,silencer:1,seer:1,medium:1,knight:1,mayor:1,villager:2}],
 ['宴のあと','狼3と第三陣営3つのカオス枠',{wolf:3,whisper:1,fox:1,cupid:1,jester:1,seer:1,medium:1,knight:1,witch:1,nekomata:1,villager:2}],
 ['月下の狩人','狼3でも道連れ役のハンターと猫又がいて噛みにくい',{wolf:3,madman:1,seer:1,medium:1,knight:1,hunter:1,nekomata:1,baker:1,villager:3}],
-['探偵と幻術師','情報役だらけの村を幻術師と智狼がかき乱す',{wolf:2,wisewolf:1,illusion:1,detective:1,seer:1,medium:1,knight:1,coroner:1,eavesdrop:1,villager:3}],
+['探偵と幻術師','情報役だらけの村を幻術師と賢狼がかき乱す',{wolf:2,wisewolf:1,illusion:1,detective:1,seer:1,medium:1,knight:1,coroner:1,eavesdrop:1,villager:3}],
 ['家族の村','子狼を吊るタイミングが悩みどころ',{wolf:2,cub:1,madman:1,twin:2,redhood:1,seer:1,medium:1,knight:1,elder:1,villager:2}],
 ['一匹狼の裏切り','最後の1匹になりたい一匹狼が仲間を裏切る',{wolf:2,lone:1,madman:1,seer:1,medium:1,knight:1,witch:1,mayor:1,villager:4}],
 ['賞金首','標的を狙う賞金稼ぎと夜の殺人鬼',{wolf:2,madman:1,bounty:1,killer:1,seer:1,sage:1,medium:1,knight:1,doctor:1,villager:3}],
