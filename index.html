@@ -118,7 +118,7 @@ details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;alig
 @media (prefers-reduced-motion:reduce){.tc.final{animation:none}}
 .rv.rd{justify-content:flex-start;padding:16px}
 .rdbox{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:480px;width:100%;padding:16px;margin:auto 0}
-.rdhead{display:flex;gap:14px;align-items:center;margin-bottom:8px}.tcs2{width:96px;flex:none}.tcs2 svg{width:100%;height:auto;display:block}
+.yomi{font-size:12px;letter-spacing:.12em;color:var(--lamp);margin-top:2px}.rdhead{display:flex;gap:14px;align-items:center;margin-bottom:8px}.tcs2{width:96px;flex:none}.tcs2 svg{width:100%;height:auto;display:block}
 .facts{margin:0}.facts dt{font-size:12px;color:var(--lamp);font-weight:700;margin-top:10px}.facts dd{margin:2px 0 0;font-size:15px;line-height:1.55}
 .cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cg{position:relative}.cg .cnt{position:absolute;right:4px;top:4px;background:var(--w);color:#fff;border-radius:99px;font-size:12px;font-weight:700;padding:0 7px}
 .mrow{border-top:1px solid var(--line);padding:10px 0}.mrow.dead .mh b{text-decoration:line-through;opacity:.6}
@@ -966,7 +966,7 @@ function cardSVG(id){
   const stars=Array.from({length:16},(_,k)=>`<circle cx="${50+rnd(k)*200}" cy="${70+rnd(k+40)*300}" r="${.8+rnd(k+80)*1.5}" fill="#fff" opacity="${.25+rnd(k+9)*.5}"/>`).join('');
   const rays=Array.from({length:28},(_,k)=>{const a=k/28*Math.PI*2,r1=60,r2=k%2?150:190;return `<line x1="${150+Math.cos(a)*r1}" y1="${245+Math.sin(a)*r1}" x2="${150+Math.cos(a)*r2}" y2="${245+Math.sin(a)*r2}" stroke="${pal[2]}" stroke-width="${k%2?1:2}" opacity=".22"/>`}).join('');
   const corner=(x,y)=>`<path d="M${x} ${y-7}l7 7-7 7-7-7z" fill="${g}"/>`;
-  const nmSize=r.n.length>5?(r.n.length>6?20:23):28;
+  const L=r.n.length,nmSize=L<=2?30:L<=3?29:L<=4?27:L<=5?25:L<=6?22:20,nmFit=L>=6?` textLength="${Math.min(212,L*nmSize*1.02)}" lengthAdjust="spacingAndGlyphs"`:'';
   return `<svg viewBox="0 0 300 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${r.n}のカード"><defs><linearGradient id="cg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient><radialGradient id="cw${u}" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="${pal[2]}" stop-opacity=".45"/><stop offset="1" stop-color="${pal[1]}" stop-opacity="0"/></radialGradient><clipPath id="ca${u}"><path d="M46 404V168A104 104 0 0 1 254 168V404Z"/></clipPath></defs>
   <rect x="3" y="3" width="294" height="494" rx="18" fill="url(#cg${u})" stroke="${g}" stroke-width="4"/><rect x="15" y="15" width="270" height="470" rx="10" fill="none" stroke="${g}" stroke-width="1.4" opacity=".85"/>
   ${corner(15,15)}${corner(285,15)}${corner(15,485)}${corner(285,485)}
@@ -978,7 +978,7 @@ function cardSVG(id){
   <path d="M46 404V168A104 104 0 0 1 254 168V404Z" fill="none" stroke="${g}" stroke-width="3"/><path d="M56 396V170A94 94 0 0 1 244 170V396Z" fill="none" stroke="${g}" stroke-width="1" opacity=".6"/>`}
   ${ART[id]?``:''}
   <path d="M28 414h244l-10 18 10 18H28l10-18z" fill="${pal[1]}" stroke="${g}" stroke-width="1.6"/>
-  <text x="150" y="433" text-anchor="middle" dominant-baseline="central" font-family="'Dela Gothic One',sans-serif" font-size="${nmSize}" fill="#fbf1d8">${r.n}</text>
+  <text x="150" y="433" text-anchor="middle" dominant-baseline="central" font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700" font-size="${nmSize}" letter-spacing="${L<=3?3:1}" fill="#fbf1d8" stroke="${pal[1]}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"${nmFit}>${r.n}</text>
   <text x="150" y="472" text-anchor="middle" font-family="'Zen Kaku Gothic New',sans-serif" font-size="12" fill="${g}" letter-spacing="3">${FN[f]}</text></svg>`;
 }
 function backSVG(){const u=++CID,g='#e2c070';
@@ -1074,9 +1074,10 @@ function roleFacts(id){
   const ch=(pk&&id!=='lone')||id==='whisper'?'人狼チャット':id==='twin'?'双子チャット':(id==='fox'||id==='kitsune')?'妖狐チャット':id==='cult'?'教団チャット（勧誘した信者も参加）':'なし';
   return [['陣営',FN[r.f]],['できること',r.d],['立ち回り',TIPS[id]||''],['占い結果',div+'　（賢者には「'+r.n+'」と出る）'],['霊媒結果',med],['秘密チャット',ch+(id==='cupid'?'':'　※恋人に選ばれると恋人チャット、死亡後は霊界チャットに入れます')]];
 }
+const YOMI={"villager": "むらびと", "seer": "うらないし", "sage": "けんじゃ", "apprentice": "みならいうらないし", "pseer": "ぽんこつうらないし", "medium": "れいばいし", "knight": "きし", "doctor": "いしゃ", "twin": "ふたご", "nekomata": "ねこまた", "baker": "ぱんや", "witch": "まじょ", "elder": "ちょうろう", "prince": "おうじ", "mayor": "ちょうちょう", "detective": "たんてい", "watcher": "みはり", "cursed": "のろわれしもの", "redhood": "あかずきん", "lawyer": "べんごし", "dreamer": "ゆめみびと", "eavesdrop": "ききみみ", "coroner": "けんしかん", "silencer": "くちふうじ", "judge": "さいばんかん", "wolf": "じんろう", "bigwolf": "おおおおかみ", "cub": "こおおかみ", "cursewolf": "じゅろう", "wisewolf": "けんろう", "madman": "きょうじん", "fanatic": "きょうしんしゃ", "whisper": "ささやききょうじん", "agitator": "せんどうしゃ", "illusion": "げんじゅつし", "powerful": "けんりょくしゃ", "blackcat": "くろねこ", "fox": "ようこ", "kitsune": "こぎつね", "immoral": "はいとくしゃ", "jester": "てるてる", "killer": "さつじんき", "arson": "ほうかま", "cult": "きょうそ", "lone": "いっぴきおおかみ", "bat": "こうもり", "gambler": "とばくし", "bounty": "しょうきんかせぎ", "amanojaku": "あまのじゃく", "scapegoat": "みがわり", "mimic": "ものまねし", "heir": "いさんそうぞくにん", "swindler": "さぎし", "gawker": "やじうま", "crush": "ひとめぼれ"};
 function roleDetail(id,label){
   const r=R[id];
-  $('#rev').innerHTML=`<div class="rv rd" data-a="revClose"><div class="rdbox" data-a="noop"><div class="rdhead"><div class="tcs2">${cardSVG(id)}</div><div><p class="mute" style="margin:0">${esc(label||FN[r.f])}</p><div class="disp" style="font-size:26px">${r.n}</div></div></div>
+  $('#rev').innerHTML=`<div class="rv rd" data-a="revClose"><div class="rdbox" data-a="noop"><div class="rdhead"><div class="tcs2">${cardSVG(id)}</div><div><p class="mute" style="margin:0">${esc(label||FN[r.f])}</p>${YOMI[id]&&/[\u4e00-\u9fff]/.test(r.n)?`<div class="yomi">${YOMI[id]}</div>`:''}<div class="disp" style="font-size:26px">${r.n}</div></div></div>
   <dl class="facts">${roleFacts(id).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><button class="btn" data-a="revClose">閉じる</button></div></div>`;
 }
 function revFinal(roleId,again,view){
