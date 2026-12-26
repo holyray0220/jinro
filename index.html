@@ -950,7 +950,7 @@ function avStyles(){const css=Object.entries(S.players||{}).filter(([u,p])=>p&&o
 function av(u,name,big){const p=u&&S.players&&S.players[u],im=p&&p.img;const c=['#6fa8e8','#e3584c','#bb8de8','#7cc79a','#f0a83a','#e88fb4'][[...String(name||'?')].reduce((a,ch)=>a+ch.charCodeAt(0),0)%6];
   return okImg(im)?`<span class="av ph ${avKey(u)}${big?' L':''}"></span>`:`<span class="av df${big?' L':''}" style="background-image:url(av/${avIdx(u,name)}.jpg)"></span>`}
 function avIdx(u,name){const ps=S.players||{};const ord=Object.keys(ps).filter(k=>ps[k]).sort();const i=ord.indexOf(u);
-  return 1+(i>=0?i:[...String(u||name||'?')].reduce((a,ch)=>a+ch.charCodeAt(0),0))%9}
+  return 1+(i>=0?i:[...String(u||name||'?')].reduce((a,ch)=>a+ch.charCodeAt(0),0))%15}
 const pdata=()=>{const o={name:U.name,t:Date.now()};if(okImg(U.img))o.img=U.img;return o};
 function loadImg(file){
   const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{
